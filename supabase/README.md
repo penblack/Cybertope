@@ -2,7 +2,8 @@
 
 `schema.sql` is the v1 schema for the old, frozen project. Don't load it into the new one.
 
-For the new Supabase project, run the files in `migrations/` in order, either with the
+The new project is `cybertope-prod` (us-east-1, free plan), created Dec 28, 2026, with every file in
+`migrations/` applied and the access rules checked as each role. For any other project, run them in order, either with the
 Supabase connector, `supabase db push`, or by pasting each file into the SQL editor.
 
 Then add these to Vercel (Production and Preview):

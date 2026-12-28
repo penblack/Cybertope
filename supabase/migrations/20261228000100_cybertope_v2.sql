@@ -1,5 +1,5 @@
 -- CyberTope v2 schema: waitlist, accounts, projects, scans, findings, shareable reports,
--- CLI tokens and the attack library. Load into a NEW Supabase project (Pro).
+-- CLI tokens and the attack library. Load into a NEW Supabase project. Live on cybertope-prod since Dec 28, 2026.
 -- Decoy and capture tables live in a separate, private migration.
 --
 -- Access model
@@ -134,7 +134,7 @@ create policy "finding: owner read" on public.findings for select using (
 create table public.reports (
   id uuid primary key default gen_random_uuid(),
   scan_id uuid not null references public.scans on delete cascade,
-  share_token text not null unique default encode(gen_random_bytes(18), 'base64url'),
+  share_token text not null unique default translate(encode(gen_random_bytes(18), 'base64'), '+/', '-_'),
   title text check (length(title) <= 120),
   show_evidence boolean not null default false,  -- off by default: transcripts stay private
   expires_at timestamptz,
