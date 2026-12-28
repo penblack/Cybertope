@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { PentagonMark } from '@/components/brand/PentagonMark';
 import { AttackLab } from '@/components/landing/AttackLab';
 import { TrapStory } from '@/components/landing/TrapStory';
+import { AttackMap } from '@/components/landing/AttackMap';
 import { SpecimenDrawer } from '@/components/landing/SpecimenDrawer';
 import { FieldFooter } from '@/components/landing/FieldFooter';
 
@@ -132,6 +133,8 @@ export default function LandingPage() {
             </p>
           </div>
         </section>
+
+        <AttackMap />
 
         <TrapStory />
 
