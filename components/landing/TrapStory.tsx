@@ -9,6 +9,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  motionValue,
 } from 'motion/react';
 
 // Scroll story: where the tests come from. The night field stays pinned while four
@@ -57,8 +58,70 @@ const STARS = starField(150);
 
 // Beetle position (percent of scene width) at the start of each chapter
 const STOPS = [2, 13, 24, 34];
+const STILL = motionValue(0);
 
-function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<string> | string }) {
+// Leg layers cut from the original artwork, in its own 720x448 space.
+// Each leg swings around the point where it meets the body.
+const FRONT_HIP = '69.4% 59.8%';
+const REAR_HIP = '85.8% 70.5%';
+const STEP_CYCLES = 9; // full steps across the whole story
+const SWING_DEG = 11;
+
+function WalkingBeetle({ walk }: { walk: MotionValue<number> | null }) {
+  const front = useTransform(walk ?? STILL, (v) => Math.sin(v * STEP_CYCLES * 2 * Math.PI) * SWING_DEG);
+  const rear = useTransform(walk ?? STILL, (v) => Math.sin(v * STEP_CYCLES * 2 * Math.PI + Math.PI) * SWING_DEG);
+  const bob = useTransform(walk ?? STILL, (v) => -Math.abs(Math.cos(v * STEP_CYCLES * 2 * Math.PI)) * 1.5);
+
+  if (!walk) {
+    // Reduced motion: the original single image, standing still
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/beetle-bronze.webp" alt="" width={720} height={448} className="h-auto w-full select-none" draggable={false} />
+    );
+  }
+  return (
+    <m.div className="relative aspect-[720/448] w-full" style={{ y: bob }}>
+      {/* legs sit behind the body, like the original art */}
+      <m.img
+        src="/beetle-leg-rear.webp"
+        alt=""
+        width={720}
+        height={448}
+        className="absolute inset-0 h-full w-full select-none"
+        style={{ rotate: rear, transformOrigin: REAR_HIP }}
+        draggable={false}
+      />
+      <m.img
+        src="/beetle-leg-front.webp"
+        alt=""
+        width={720}
+        height={448}
+        className="absolute inset-0 h-full w-full select-none"
+        style={{ rotate: front, transformOrigin: FRONT_HIP }}
+        draggable={false}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/beetle-body.webp"
+        alt=""
+        width={720}
+        height={448}
+        className="absolute inset-0 h-full w-full select-none"
+        draggable={false}
+      />
+    </m.div>
+  );
+}
+
+function Scene({
+  chapter,
+  beetleX,
+  walk,
+}: {
+  chapter: number;
+  beetleX: MotionValue<string> | string;
+  walk: MotionValue<number> | null;
+}) {
   const probing = chapter >= 1;
   const caught = chapter >= 2;
   const inLibrary = chapter >= 3;
@@ -119,16 +182,9 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
       {/* the original beetle artwork, recoloured bronze, rolling the pentagon */}
       {/* full-width track, moved with transform only; its own width equals the scene's */}
       <m.div className="absolute inset-x-0 bottom-[16%] will-change-transform" style={{ x: beetleX }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/beetle-bronze.webp"
-          alt=""
-          width={720}
-          height={448}
-          className="h-auto w-[30%] max-w-[200px] select-none"
-          style={{ transform: 'scaleX(-1)' }}
-          draggable={false}
-        />
+        <div className="w-[30%] max-w-[200px]" style={{ transform: 'scaleX(-1)' }}>
+          <WalkingBeetle walk={walk} />
+        </div>
       </m.div>
     </div>
   );
@@ -172,7 +228,7 @@ export function TrapStory() {
         <div className="mx-auto grid max-w-6xl gap-x-16 px-6 pb-24 md:grid-cols-[0.9fr_1.1fr]">
           {/* pinned scene: top of the screen on phones, right column on desktop */}
           <div className="sticky top-16 z-10 order-first bg-ink-900 pb-4 pt-8 md:order-last md:top-24 md:self-start md:bg-transparent md:pt-12">
-            <Scene chapter={chapter} beetleX={reduce ? `${STOPS[chapter]}%` : x} />
+            <Scene chapter={chapter} beetleX={reduce ? `${STOPS[chapter]}%` : x} walk={reduce ? null : smooth} />
           </div>
           <ol className="relative">
             {CHAPTERS.map((c, i) => (
