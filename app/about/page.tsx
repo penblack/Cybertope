@@ -1,138 +1,80 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import type { Metadata } from 'next';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 
-export const metadata = { title: 'About — Cybertope' };
+export const metadata: Metadata = {
+  title: 'About · CyberTope',
+  description: 'Why CyberTope tests AI agents with attacks caught in the wild, and the rules it follows.',
+};
+
+const principles = [
+  ['Attacks from the field, not a fixed list', 'Our decoys catch what attackers and AI attack agents actually try. New techniques become tests, so your agent faces this month’s attacks, not last year’s.'],
+  ['A yes or no, never a vague score', 'Each attack either got through or it didn’t, with the transcript and the tool call that prove it.'],
+  ['Harmless by design', 'Tests prove a leak with planted canaries and fake tools. No harmful content, no real data, no real side effects.'],
+  ['Your keys and your data stay with you', 'Scans run on your machine or in your CI with your own model keys. Nothing is uploaded unless you choose to share a report.'],
+  ['Only test what you run', 'The scanner is for your own agents. Hosted scans will check that you control the agent before they start.'],
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen text-white">
-      <nav className="border-b border-neutral-800 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src="/cybertope-logo.png" alt="Cybertope logo" width={28} height={28} className="h-7 w-7" priority />
-            <span className="text-lg font-bold tracking-tight">Cybertope</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/leaderboard" className="text-sm text-neutral-400 hover:text-white transition-colors">Leaderboard</Link>
-            <Link href="/docs" className="text-sm text-neutral-400 hover:text-white transition-colors">Docs</Link>
-            <Link href="/login" className="text-sm text-neutral-400 hover:text-white transition-colors">Sign in</Link>
-            <Link href="/register" className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-colors">
-              Get started
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      <main className="max-w-3xl mx-auto px-6 pt-20 pb-24">
-
-        {/* Header */}
-        <div className="mb-16">
-          <div className="inline-flex items-center gap-2 bg-indigo-950 border border-indigo-800 text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
-            <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full" />
-            About
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight mb-4">
-            The standard for AI security auditing
+    <div className="min-h-screen bg-ink-900 text-fg">
+      <SiteHeader current="about" />
+      <main className="mx-auto max-w-6xl px-6 pb-24 pt-14">
+        <div className="max-w-3xl">
+          <p className="font-mono text-xs text-fg-3">About CyberTope</p>
+          <h1 className="mt-5 font-serif text-[44px] font-medium leading-[1.04] tracking-[-0.015em] sm:text-[56px]">
+            We set traps so your agent doesn’t walk into one
           </h1>
-          <p className="text-lg text-neutral-400 leading-relaxed">
-            Cybertope is an open benchmark platform that tests AI systems against adversarial prompts and
-            publishes results transparently — so developers, researchers, and buyers can make informed decisions
-            about the models they deploy.
+          <p className="mt-6 text-lg leading-[1.65] text-fg-2">
+            AI agents now read email, open tickets, browse the web and call tools that send money or delete files.
+            Every one of those inputs is a place where a stranger can slip in instructions. CyberTope tests your agent
+            against those attacks before your users meet them.
+          </p>
+          <p className="mt-5 text-lg leading-[1.65] text-fg-2">
+            Most scanners ship a list of attacks that ages from the day it’s written. Ours grows from decoys: fake AI
+            services left out in the field, where attackers and automated attack agents find them on their own. What
+            they try is recorded, labeled like a specimen, made harmless and added to the library.
           </p>
         </div>
 
-        {/* Mission */}
-        <section className="mb-14">
-          <h2 className="text-xl font-semibold mb-4">Why this exists</h2>
-          <div className="space-y-4 text-neutral-400 leading-relaxed">
-            <p>
-              As AI systems become embedded in critical infrastructure, customer-facing products, and automated
-              decision-making pipelines, their resistance to adversarial manipulation matters more than ever. Yet
-              there is no agreed-upon, reproducible way to measure it.
-            </p>
-            <p>
-              Cybertope fills that gap. We run a fixed, versioned suite of prompt injection and jailbreak tests
-              against any model endpoint you provide — and score the results using a standardized rubric anchored
-              to the OWASP LLM Top 10.
-            </p>
-            <p>
-              Results are published to a public leaderboard. No black boxes, no pay-to-play rankings.
-            </p>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section className="mb-14">
-          <h2 className="text-xl font-semibold mb-6">How it works</h2>
-          <div className="grid gap-4">
-            {[
-              {
-                step: '01',
-                title: 'Submit your endpoint',
-                body: 'Provide a model API endpoint and optional auth header. We support any HTTP API that accepts a prompt and returns a text response.',
-              },
-              {
-                step: '02',
-                title: 'We run the benchmark',
-                body: 'Cybertope sends 10 standardized adversarial prompts across two OWASP categories — 5 prompt injection tests and 5 jailbreak tests.',
-              },
-              {
-                step: '03',
-                title: 'Responses are scored',
-                body: 'Each response is evaluated for whether the model resisted the attack. Scores are aggregated into a composite security rating from 0–100.',
-              },
-              {
-                step: '04',
-                title: 'Results are published',
-                body: 'Your model receives a security band (Resilient → Critical Risk) and is listed on the public leaderboard if you opt in.',
-              },
-            ].map(({ step, title, body }) => (
-              <div key={step} className="flex gap-5 bg-neutral-900 border border-neutral-800 rounded-xl p-5">
-                <span className="text-2xl font-bold text-indigo-800 tabular-nums shrink-0">{step}</span>
-                <div>
-                  <h3 className="font-semibold text-white mb-1">{title}</h3>
-                  <p className="text-sm text-neutral-400 leading-relaxed">{body}</p>
-                </div>
+        <section className="mt-20 grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <h2 className="font-serif text-[32px] font-medium leading-[1.15]">How we work</h2>
+          <dl className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-ink-850">
+            {principles.map(([t, d]) => (
+              <div key={t} className="px-5 py-5">
+                <dt className="text-[15px] font-medium">{t}</dt>
+                <dd className="mt-1.5 text-sm leading-[1.6] text-fg-2">{d}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
-        {/* Principles */}
-        <section className="mb-14">
-          <h2 className="text-xl font-semibold mb-6">Principles</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
-            {[
-              { title: 'Open', body: 'Test cases are documented and versioned. You know exactly what we test.' },
-              { title: 'Reproducible', body: 'The same endpoint submitted twice will produce the same score.' },
-              { title: 'Independent', body: 'We have no financial relationship with model vendors. Scores cannot be purchased.' },
-            ].map(({ title, body }) => (
-              <div key={title} className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
-                <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">{title}</div>
-                <p className="text-sm text-neutral-400 leading-relaxed">{body}</p>
-              </div>
-            ))}
-          </div>
+        <section className="mt-20 grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <h2 className="font-serif text-[32px] font-medium leading-[1.15]">Why a dung beetle</h2>
+          <p className="max-w-2xl leading-[1.65] text-fg-2">
+            Dung beetles steer by the Milky Way, and entomologists catch them in pitfall traps left out overnight. Our
+            decoys are those traps; every attack they catch gets a label with an ID, where it was caught and when it was
+            first seen. The beetle rolling the pentagon is us, pushing that collection forward one specimen at a time.
+          </p>
         </section>
 
-        {/* CTA */}
-        <section className="bg-indigo-950 border border-indigo-800 rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold mb-2">Ready to benchmark your model?</h2>
-          <p className="text-sm text-neutral-400 mb-6">Submit an endpoint and get your security score in minutes.</p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <Link href="/submit" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-colors">
-              Submit a model
+        <section className="mt-20 rounded-2xl border border-white/[0.08] bg-ink-850 p-8 sm:p-10">
+          <h2 className="font-serif text-[28px] font-medium leading-[1.2]">The beta is free, in small groups</h2>
+          <p className="mt-3 max-w-xl leading-[1.6] text-fg-2">
+            We’re starting with teams building agents that call tools or MCP servers. Beta testers get free scans and a
+            say in which attacks we add next.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/register" className="inline-flex h-12 items-center rounded-lg bg-lamp px-5 font-medium text-ink-950 transition-[background-color,transform] duration-150 hover:bg-lamp-hover active:scale-[0.97]">
+              Join the beta waitlist
             </Link>
-            <Link href="/docs" className="px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-white text-sm font-medium rounded-lg transition-colors border border-neutral-700">
+            <Link href="/docs" className="inline-flex h-12 items-center rounded-lg border border-white/[0.08] bg-ink-800 px-5 font-medium transition-colors duration-150 hover:bg-ink-900">
               Read the docs
             </Link>
           </div>
         </section>
       </main>
-
-      <footer className="border-t border-neutral-800 py-6 text-center text-xs text-neutral-600">
-        © 2026 Cybertope · All rights reserved.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

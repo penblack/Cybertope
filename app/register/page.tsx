@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { PentagonMark } from '@/components/brand/PentagonMark';
+import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
 
 export const metadata: Metadata = {
@@ -12,16 +11,11 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
-      <header className="mx-auto flex h-16 max-w-6xl items-center px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <PentagonMark size={24} />
-          <span className="text-[17px] font-medium">CyberTope</span>
-        </Link>
-      </header>
+      <SiteHeader />
       <main className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-12 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
         <div>
           <p className="font-mono text-xs text-fg-3">Free beta · small groups</p>
-          <h1 className="mt-5 max-w-xl text-[40px] font-medium leading-[1.08] tracking-[-0.02em]">
+          <h1 className="mt-5 max-w-xl font-serif text-[44px] font-medium leading-[1.05] tracking-[-0.015em]">
             Get on the list for the CyberTope beta
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-[1.6] text-fg-2">
@@ -38,6 +32,7 @@ export default function RegisterPage() {
           <WaitlistForm />
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
