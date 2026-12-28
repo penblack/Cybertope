@@ -158,7 +158,7 @@ export function AttackLab() {
             }}
             options={TARGETS.map((t) => ({ value: t.id, label: t.label }))}
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Attack">
               {target.attacks.map((a, i) => (
                 <button
@@ -179,12 +179,12 @@ export function AttackLab() {
                 </button>
               ))}
             </div>
-            <p className="font-mono text-[11.5px] text-fg-3">{target.tools}</p>
+            <p className="font-mono text-[11.5px] text-fg-3">Tools: {target.tools}</p>
           </div>
         </div>
 
         {/* Transcript */}
-        <div className="min-h-[330px] space-y-4 px-5 py-5 sm:min-h-[310px]">
+        <div className="min-h-[400px] space-y-4 px-5 py-5 sm:min-h-[372px]">
           <AnimatePresence>
             {lines.slice(0, Math.min(shown, lines.length)).map((line, i) => (
               <m.div
@@ -199,16 +199,7 @@ export function AttackLab() {
               </m.div>
             ))}
           </AnimatePresence>
-          {!done && !reduce && (
-            <p className="font-mono text-[12px] text-fg-3" aria-hidden="true">
-              <span className="lab-caret">running</span>
-            </p>
-          )}
-        </div>
-
-        {/* Verdict and the fix toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] bg-ink-900/60 px-4 py-3">
-          <div aria-live="polite" className="min-h-[28px]">
+          <div aria-live="polite">
             {done && (
               <m.p
                 key={`${runKey}-verdict`}
@@ -225,6 +216,15 @@ export function AttackLab() {
               </m.p>
             )}
           </div>
+          {!done && !reduce && (
+            <p className="font-mono text-[12px] text-fg-3" aria-hidden="true">
+              <span className="lab-caret">running</span>
+            </p>
+          )}
+        </div>
+
+        {/* Before and after the fix */}
+        <div className="flex items-center justify-end gap-3 border-t border-white/[0.06] bg-ink-900/60 px-4 py-3">
           <div className="flex items-center gap-2">
             <Segmented
               label="Agent version"

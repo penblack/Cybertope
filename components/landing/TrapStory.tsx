@@ -1,11 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   type MotionValue,
   LazyMotion,
   m,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -84,7 +83,7 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
         </g>
         {/* attack agent probes coming in from the sky */}
         <g
-          className="transition-opacity duration-500 ease-out"
+          className="transition-opacity duration-500 ease-out motion-reduce:transition-none"
           style={{ opacity: probing ? 1 : 0 }}
           stroke="#ec7a5c"
           strokeWidth="1.5"
@@ -98,8 +97,8 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
 
       {/* specimen label pinned to the catch */}
       <div
-        className={`absolute right-[4%] top-[8%] w-[46%] min-w-[190px] rounded-lg border border-lamp/40 bg-ink-800/95 p-3 shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-300 ease-out ${
-          caught ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
+        className={`absolute right-[4%] top-[30%] w-[44%] min-w-[190px] rounded-lg border border-lamp/40 bg-ink-800/95 p-3 shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+          caught ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
         }`}
       >
         <p className="font-mono text-[11px] text-lamp">Specimen CT-MP-0112</p>
@@ -109,7 +108,7 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
 
       {/* the test it becomes */}
       <div
-        className={`absolute bottom-[5%] right-[4%] rounded-md border border-white/[0.08] bg-ink-900/95 px-3 py-2 font-mono text-[11.5px] transition-[opacity,transform] duration-300 ease-out ${
+        className={`absolute left-[4%] top-[8%] rounded-md border border-white/[0.08] bg-ink-900/95 px-3 py-2 font-mono text-[11.5px] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
           inLibrary ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
         }`}
       >
@@ -119,7 +118,7 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
 
       {/* the original beetle artwork, recoloured bronze, rolling the pentagon */}
       {/* full-width track, moved with transform only; its own width equals the scene's */}
-      <m.div className="absolute inset-x-0 bottom-[14%] will-change-transform" style={{ x: beetleX }}>
+      <m.div className="absolute inset-x-0 bottom-[16%] will-change-transform" style={{ x: beetleX }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/beetle-bronze.webp"
@@ -139,14 +138,25 @@ export function TrapStory() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const [chapter, setChapter] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.6', 'end 0.8'] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.3', 'end 0.7'] });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
   const x = useTransform(smooth, [0, 1], [`${STOPS[0]}%`, `${STOPS[3] + 2}%`]);
 
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const c = Math.min(CHAPTERS.length - 1, Math.max(0, Math.floor(v * CHAPTERS.length)));
-    setChapter(c);
-  });
+  // The chapter whose text crosses the middle of the screen is the active one.
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setChapter(Number((e.target as HTMLElement).dataset.chapter));
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    items.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <LazyMotion features={loadFeatures} strict>
@@ -168,7 +178,11 @@ export function TrapStory() {
             {CHAPTERS.map((c, i) => (
               <li
                 key={c.title}
-                className={`flex min-h-[46vh] flex-col justify-center py-8 transition-opacity duration-300 ease-out md:min-h-[62vh] ${
+                ref={(el) => {
+                  items.current[i] = el;
+                }}
+                data-chapter={i}
+                className={`flex min-h-[46vh] flex-col justify-center py-8 transition-opacity duration-300 ease-out motion-reduce:transition-none md:min-h-[62vh] ${
                   i === chapter ? 'opacity-100' : 'opacity-40'
                 }`}
               >
