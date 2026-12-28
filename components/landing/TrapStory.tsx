@@ -65,7 +65,7 @@ const STILL = motionValue(0);
 const FRONT_HIP = '69.4% 59.8%';
 const REAR_HIP = '85.8% 70.5%';
 const STEP_CYCLES = 9; // full steps across the whole story
-const SWING_DEG = 11;
+const SWING_DEG = 14;
 
 function WalkingBeetle({ walk }: { walk: MotionValue<number> | null }) {
   const front = useTransform(walk ?? STILL, (v) => Math.sin(v * STEP_CYCLES * 2 * Math.PI) * SWING_DEG);
