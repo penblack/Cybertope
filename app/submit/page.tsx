@@ -35,7 +35,7 @@ export default function SubmitPage() {
     output_field: '',
     turn_type: 'completion',
     capability_tier: 'instruction_tuned',
-    is_public: true,
+    is_public: false,
     display_name: '',
   });
   const [errors, setErrors] = useState<FieldErrors>({});
