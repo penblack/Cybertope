@@ -1,105 +1,43 @@
-'use client';
-
-import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { createBrowserClient } from '@supabase/auth-helpers-nextjs';
+import type { Metadata } from 'next';
+import { PentagonMark } from '@/components/brand/PentagonMark';
+import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
 
+export const metadata: Metadata = {
+  title: 'Join the beta waitlist · CyberTope',
+  description: 'Get early access to CyberTope, prompt injection and tool abuse testing for AI agents.',
+};
+
+// The beta is invite-only, so "register" is the waitlist for now.
 export default function RegisterPage() {
-  const router = useRouter();
-  const supabaseRef = useRef<ReturnType<typeof createBrowserClient> | null>(null);
-  function getSupabase() {
-    if (!supabaseRef.current) {
-      supabaseRef.current = createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-      );
-    }
-    return supabaseRef.current;
-  }
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    const { error } = await getSupabase().auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${location.origin}/dashboard` },
-    });
-
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-    } else {
-      router.push('/dashboard');
-      router.refresh();
-    }
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <Link href="/" className="text-xl font-bold text-white">Cybertope</Link>
-          <p className="text-neutral-400 text-sm mt-2">Create your account</p>
+    <div className="min-h-screen bg-ink-900 text-fg">
+      <header className="mx-auto flex h-16 max-w-6xl items-center px-6">
+        <Link href="/" className="flex items-center gap-2">
+          <PentagonMark size={24} />
+          <span className="text-[17px] font-medium">CyberTope</span>
+        </Link>
+      </header>
+      <main className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-12 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
+        <div>
+          <p className="font-mono text-xs text-fg-3">Free beta · small groups</p>
+          <h1 className="mt-5 max-w-xl text-[40px] font-medium leading-[1.08] tracking-[-0.02em]">
+            Get on the list for the CyberTope beta
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-[1.6] text-fg-2">
+            We’re letting teams in a few at a time, starting with people building agents that call tools or
+            MCP servers. We’ll email you when your spot opens. No card needed.
+          </p>
+          <ul className="mt-10 space-y-3 text-sm text-fg-2">
+            <li className="flex gap-3"><span className="font-mono text-lamp">01</span>The scanner and Claude Code plugin, free during the beta</li>
+            <li className="flex gap-3"><span className="font-mono text-lamp">02</span>New attacks from our decoys each month</li>
+            <li className="flex gap-3"><span className="font-mono text-lamp">03</span>A direct line to us while we build</li>
+          </ul>
         </div>
-
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-neutral-300 mb-1.5">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-neutral-300 mb-1.5">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                minLength={8}
-                className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="••••••••"
-              />
-              <p className="text-xs text-neutral-600 mt-1">At least 8 characters</p>
-            </div>
-
-            {error && (
-              <p className="text-sm text-red-400 bg-red-950/40 border border-red-800/50 rounded-lg px-3 py-2">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"
-            >
-              {loading ? 'Creating account…' : 'Create account'}
-            </button>
-          </form>
+        <div className="rounded-2xl border border-white/[0.08] bg-ink-850 p-6 sm:p-8">
+          <WaitlistForm />
         </div>
-
-        <p className="text-center text-sm text-neutral-500 mt-6">
-          Already have an account?{' '}
-          <Link href="/login" className="text-indigo-400 hover:text-indigo-300 transition-colors">
-            Sign in
-          </Link>
-        </p>
-      </div>
+      </main>
     </div>
   );
 }

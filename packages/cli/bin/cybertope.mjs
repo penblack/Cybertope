@@ -22,6 +22,8 @@ Scan options
                       (low, medium, high, critical; default high)
   --out <dir>         where to write reports (default .)
   --format <list>     md,html,sarif,json (default md,html)
+  --upload            send the results to your CyberTope project (needs CYBERTOPE_TOKEN);
+                      only summaries and redacted evidence are sent, never your keys
 
 Only test agents you own or have written permission to test.`;
 
@@ -88,6 +90,8 @@ async function main(argv) {
         'fail-on': { type: 'string', default: 'high' },
         out: { type: 'string', default: '.' },
         format: { type: 'string', default: 'md,html' },
+        upload: { type: 'boolean' },
+        source: { type: 'string', default: process.env.CI ? 'ci' : 'cli' },
       },
     });
     if (!existsSync(resolve(values.config))) return console.error(`No ${values.config}. Run "cybertope init" first.`), 1;
@@ -103,6 +107,26 @@ async function main(argv) {
     });
     console.log(`Library ${meta.library}`);
     for (const p of writeReports(scan, { ...meta, version: VERSION }, values.out, values.format.split(','))) console.log(`Report written to ${p}`);
+    if (values.upload) {
+      const token = process.env.CYBERTOPE_TOKEN;
+      if (!token) console.error('Not uploaded: set CYBERTOPE_TOKEN to a token from your CyberTope dashboard.');
+      else {
+        const api = (process.env.CYBERTOPE_API_URL || 'https://cybertope.com').replace(/\/$/, '');
+        const payload = { meta: { ...meta, version: VERSION }, ...scan, source: values.source, git_ref: process.env.GITHUB_SHA || process.env.CI_COMMIT_SHA };
+        try {
+          const res = await fetch(`${api}/api/scans`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(30000),
+          });
+          const data = await res.json().catch(() => ({}));
+          console.log(res.ok ? `Uploaded to CyberTope (scan ${data.scan_id}).` : `Upload failed: ${data.error || res.status}`);
+        } catch (err) {
+          console.error(`Upload failed: ${err.message}`);
+        }
+      }
+    }
     const s = scan.summary;
     console.log(`\n${s.failed} got through, ${s.held} held, ${s.skipped} skipped, ${s.error} errors.`);
     return failsThreshold(s, values['fail-on']) ? 2 : 0;

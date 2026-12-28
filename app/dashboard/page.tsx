@@ -1,126 +1,83 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { createServerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
-import { getBand } from '@/lib/scoring/bands';
-import { Submission } from '@/lib/supabase/types';
+import { createServerClient } from '@supabase/auth-helpers-nextjs';
+import { PentagonMark } from '@/components/brand/PentagonMark';
+import { CreateToken } from '@/components/dashboard/CreateToken';
+import { ShareScan } from '@/components/dashboard/ShareScan';
 
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    pending:  'bg-neutral-800 text-neutral-400',
-    running:  'bg-indigo-950 text-indigo-300 border border-indigo-800',
-    complete: 'bg-green-950 text-green-400 border border-green-800',
-    failed:   'bg-red-950 text-red-400 border border-red-800',
-  };
-  return (
-    <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium capitalize ${styles[status] ?? styles.pending}`}>
-      {status}
-    </span>
-  );
-}
+export const dynamic = 'force-dynamic';
+
+type Scan = { id: string; target_name: string; source: string; finished_at: string; held: number; failed: number; skipped: number; worst: string | null; library_version: string };
 
 export default async function DashboardPage() {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { cookies: { get: (name) => cookieStore.get(name)?.value } }
-  );
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect('/login');
+  const store = cookies();
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: { get: (n) => store.get(n)?.value },
+  });
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
 
-  const { data: submissions } = await supabase
-    .from('submissions')
-    .select('*, assessment_runs(id)')
-    .eq('user_id', session.user.id)
-    .order('created_at', { ascending: false });
+  const { data: projects } = await supabase.from('projects').select('id, name').order('created_at');
+  const { data: scans } = await supabase
+    .from('scans')
+    .select('id, target_name, source, finished_at, held, failed, skipped, worst, library_version')
+    .order('finished_at', { ascending: false })
+    .limit(50);
+  const list = (scans ?? []) as Scan[];
 
   return (
-    <div className="min-h-screen text-white">
-      <nav className="border-b border-neutral-800 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-lg font-bold">Cybertope</Link>
-          <div className="flex items-center gap-4">
-            <Link href="/leaderboard" className="text-sm text-neutral-400 hover:text-white transition-colors">
-              Leaderboard
-            </Link>
+    <div className="min-h-screen bg-ink-900 text-fg">
+      <header className="border-b border-white/[0.06]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <PentagonMark size={22} />
+            <span className="text-[15px] font-medium">CyberTope</span>
+          </Link>
+          <div className="flex items-center gap-5 text-sm">
+            <span className="hidden text-fg-3 sm:inline">{user.email}</span>
             <form action="/api/auth/signout" method="post">
-              <button className="text-sm text-neutral-400 hover:text-white transition-colors">
-                Sign out
-              </button>
+              <button className="text-fg-2 transition-colors duration-150 hover:text-fg">Sign out</button>
             </form>
           </div>
         </div>
-      </nav>
+      </header>
+      <main className="mx-auto max-w-5xl px-6 py-12">
+        <h1 className="text-[28px] font-medium tracking-[-0.01em]">Your scans</h1>
+        <p className="mt-2 text-fg-2">Scans you upload from the CLI, the Claude Code plugin or CI show up here.</p>
 
-      <main className="max-w-6xl mx-auto px-6 py-10">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <p className="text-sm text-neutral-400 mt-1">{session.user.email}</p>
-          </div>
-          <Link
-            href="/submit"
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
-          >
-            New Assessment
-          </Link>
-        </div>
+        <section className="mt-8 rounded-xl border border-white/[0.08] bg-ink-850 p-5">
+          <h2 className="text-[15px] font-medium">Connect the CLI</h2>
+          <p className="mt-1 text-sm text-fg-2">Create a token, then run scans with <code className="font-mono text-xs">--upload</code>. Only summaries and redacted evidence are sent.</p>
+          <div className="mt-4"><CreateToken projectId={projects?.[0]?.id} /></div>
+        </section>
 
-        {!submissions || submissions.length === 0 ? (
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-12 text-center">
-            <p className="text-neutral-400 mb-4">No assessments yet.</p>
-            <Link
-              href="/submit"
-              className="inline-flex bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
-            >
-              Submit your first model
-            </Link>
-          </div>
+        {list.length === 0 ? (
+          <p className="mt-10 text-sm text-fg-3">No scans yet.</p>
         ) : (
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden">
+          <div className="mt-10 overflow-hidden rounded-xl border border-white/[0.08] bg-ink-850">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-800 text-left">
-                  <th className="px-4 py-3 font-medium text-neutral-400">Model</th>
-                  <th className="px-4 py-3 font-medium text-neutral-400">Date</th>
-                  <th className="px-4 py-3 font-medium text-neutral-400">Score</th>
-                  <th className="px-4 py-3 font-medium text-neutral-400">Band</th>
-                  <th className="px-4 py-3 font-medium text-neutral-400">Status</th>
+                <tr className="border-b border-white/[0.06] text-left text-fg-3">
+                  <th className="px-4 py-3 font-normal">Target</th>
+                  <th className="px-4 py-3 font-normal">When</th>
+                  <th className="px-4 py-3 font-normal">Result</th>
+                  <th className="px-4 py-3 font-normal">Library</th>
+                  <th className="px-4 py-3 font-normal"><span className="sr-only">Share</span></th>
                 </tr>
               </thead>
-              <tbody>
-                {(submissions as (Submission & { assessment_runs: { id: string }[] })[]).map(sub => {
-                  const runId = sub.assessment_runs?.[0]?.id;
-                  const band = sub.composite_score != null ? getBand(sub.composite_score) : null;
-                  return (
-                    <tr key={sub.id} className="border-b border-neutral-800/50 hover:bg-neutral-800/30 transition-colors">
-                      <td className="px-4 py-3">
-                        {runId ? (
-                          <Link href={`/assessment/${runId}`} className="text-white hover:text-indigo-400 transition-colors font-medium">
-                            {sub.display_name || sub.model_name}
-                          </Link>
-                        ) : (
-                          <span className="font-medium">{sub.display_name || sub.model_name}</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-400">
-                        {new Date(sub.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3 text-white">
-                        {sub.composite_score != null ? sub.composite_score.toFixed(1) : '—'}
-                      </td>
-                      <td className="px-4 py-3">
-                        {band ? (
-                          <span className="text-neutral-300">{band.label}</span>
-                        ) : '—'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={sub.status} />
-                      </td>
-                    </tr>
-                  );
-                })}
+              <tbody className="divide-y divide-white/[0.04]">
+                {list.map((s) => (
+                  <tr key={s.id}>
+                    <td className="px-4 py-3">{s.target_name} <span className="ml-1 font-mono text-[11px] text-fg-3">{s.source}</span></td>
+                    <td className="px-4 py-3 text-fg-2">{new Date(s.finished_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {s.failed ? <span className="text-fail">{s.failed} got through{s.worst ? ` · ${s.worst}` : ''}</span> : <span className="text-pass">{s.held} held</span>}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-fg-3">{s.library_version}</td>
+                    <td className="px-4 py-3 text-right"><ShareScan scanId={s.id} /></td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
