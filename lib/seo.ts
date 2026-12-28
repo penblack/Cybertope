@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
 // One place for the site's search and link-preview details.
-export const SITE_URL = 'https://cybertope.com';
+// www is the primary domain on Vercel; the bare domain redirects to it.
+export const SITE_URL = 'https://www.cybertope.com';
 export const SITE_NAME = 'CyberTope';
 
 export const SITE_TITLE = 'CyberTope: AI agent and prompt injection security testing';
