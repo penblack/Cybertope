@@ -1,0 +1,11 @@
+{
+  "name": "cybertope",
+  "owner": { "name": "CyberTope", "url": "https://cybertope.com" },
+  "plugins": [
+    {
+      "name": "cybertope",
+      "source": "./packages/plugin",
+      "description": "Test your AI agent and its tools against prompt injection and tool abuse, then fix what gets through."
+    }
+  ]
+}

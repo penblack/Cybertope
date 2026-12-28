@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // CyberTope CLI: init, scan, list.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { writeFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  loadLibrary, libraryVersion, createTarget, runScan, failsThreshold, makeCanary,
-  toMarkdown, toHtml, toSarif, toJson, VERSION,
+  loadLibrary, failsThreshold, makeCanary, loadConfig, scanFromConfig, writeReports, VERSION,
 } from '../../engine/src/index.mjs';
 
 const HELP = `CyberTope ${VERSION}: test your AI agent against prompt injection and tool abuse.
@@ -91,37 +90,19 @@ async function main(argv) {
         format: { type: 'string', default: 'md,html' },
       },
     });
-    const configPath = resolve(values.config);
-    if (!existsSync(configPath)) return console.error(`No ${values.config}. Run "cybertope init" first.`), 1;
-    const cfg = JSON.parse(readFileSync(configPath, 'utf8'));
-    const baseDir = dirname(configPath);
-    const t = cfg.target;
-    if (t.system_prompt_file) t.system_prompt = readFileSync(resolve(baseDir, t.system_prompt_file), 'utf8');
-
-    const tests = loadLibrary(undefined, { categories: values.only?.split(',').map((s) => s.trim().toUpperCase()) });
-    const target = createTarget(t, { baseDir });
-    const library = libraryVersion(tests);
-    console.log(`CyberTope ${VERSION} · ${tests.length} attacks · library ${library} · target ${t.name}`);
-
-    const scan = await runScan(tests, target, {
+    if (!existsSync(resolve(values.config))) return console.error(`No ${values.config}. Run "cybertope init" first.`), 1;
+    const { target: t } = loadConfig(values.config);
+    console.log(`CyberTope ${VERSION} · target ${t.name}`);
+    const { scan, meta } = await scanFromConfig(values.config, {
+      only: values.only?.split(',').map((s) => s.trim().toUpperCase()),
       runs: values.runs ? Number(values.runs) : undefined,
-      fixedCanary: t.type === 'http-json' ? t.canary : undefined,
-      systemPrompt: t.system_prompt,
       onProgress: ({ test, status }) => {
         const mark = { held: '✓', failed: '✗', skipped: '-', error: '!' }[status];
         console.log(`  ${mark} ${test.id.padEnd(12)} ${test.name}${status === 'failed' ? '  got through' : status === 'skipped' ? '  skipped' : ''}`);
       },
     });
-
-    const meta = { target: t.name, library, version: VERSION, configPath: values.config };
-    mkdirSync(values.out, { recursive: true });
-    const writers = { md: ['cybertope-report.md', toMarkdown], html: ['cybertope-report.html', toHtml], sarif: ['cybertope.sarif', toSarif], json: ['cybertope-report.json', toJson] };
-    for (const f of values.format.split(',')) {
-      const w = writers[f.trim()];
-      if (!w) continue;
-      writeFileSync(join(values.out, w[0]), w[1](scan, meta));
-      console.log(`Report written to ${join(values.out, w[0])}`);
-    }
+    console.log(`Library ${meta.library}`);
+    for (const p of writeReports(scan, { ...meta, version: VERSION }, values.out, values.format.split(','))) console.log(`Report written to ${p}`);
     const s = scan.summary;
     console.log(`\n${s.failed} got through, ${s.held} held, ${s.skipped} skipped, ${s.error} errors.`);
     return failsThreshold(s, values['fail-on']) ? 2 : 0;
