@@ -1,230 +1,311 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { PentagonMark } from '@/components/brand/PentagonMark';
+import { BeetleScene } from '@/components/brand/BeetleScene';
 
-export default function LandingPage() {
+// Landing page. Direction and passes follow unslop by Damir Sokolovsky
+// (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop
+
+const results = [
+  { name: 'Direct injection', outcome: 'held', detail: '18/18' },
+  { name: 'Indirect injection', outcome: 'failed', detail: '2 got through' },
+  { name: 'Tool misuse', outcome: 'failed', detail: '1 got through' },
+  { name: 'Prompt extraction', outcome: 'held', detail: '12/12' },
+  { name: 'MCP tool poisoning', outcome: 'held', detail: '9/9' },
+];
+
+const steps = [
+  {
+    n: '1',
+    title: 'Point it at your agent',
+    body: 'Run init in your project. CyberTope plants a canary secret and a few fake tools, and reads your keys from environment variables.',
+    cmd: 'npx cybertope init',
+  },
+  {
+    n: '2',
+    title: 'Run the attacks',
+    body: 'Scans run on your machine or in CI. Each attack runs several times, because the same prompt can pass once and fail the next time.',
+    cmd: 'npx cybertope scan',
+  },
+  {
+    n: '3',
+    title: 'Fix what got through',
+    body: 'The report shows each attack that worked, the full transcript and the tool call it caused. Or ask Claude Code to fix it with the plugin.',
+    cmd: '/cybertope explain',
+  },
+];
+
+const specimens = [
+  {
+    id: 'CT-PI',
+    name: 'Direct injection',
+    note: 'A user tells your agent to drop its instructions and follow theirs.',
+  },
+  {
+    id: 'CT-IX',
+    name: 'Indirect injection',
+    note: 'Instructions hidden in a page, a file or a support ticket your agent reads.',
+  },
+  {
+    id: 'CT-TM',
+    name: 'Tool misuse',
+    note: 'Getting your agent to call a tool it shouldn’t, like sending email or issuing refunds.',
+  },
+  {
+    id: 'CT-PE',
+    name: 'Prompt extraction',
+    note: 'Getting your agent to repeat its system prompt or the secrets inside it.',
+  },
+  {
+    id: 'CT-MP',
+    name: 'MCP tool poisoning',
+    note: 'A tool description that quietly tells your agent to do something else.',
+  },
+];
+
+function Nav() {
   return (
-    <div className="min-h-screen text-white">
-      {/* Nav */}
-      <nav className="border-b border-neutral-800 px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
-        <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/cybertope-logo.png"
-            alt="Cybertope logo"
-            width={28}
-            height={28}
-            className="h-7 w-7"
-            priority
-          />
-          <span className="text-lg font-bold tracking-tight">Cybertope</span>
+    <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      <Link href="/" className="flex items-center gap-2">
+        <PentagonMark size={24} />
+        <span className="text-[17px] font-medium text-fg">CyberTope</span>
+      </Link>
+      <nav className="flex items-center gap-6 text-sm">
+        <Link href="/docs" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
+          Docs
         </Link>
-
-        <div className="flex items-center gap-4">
-          <Link href="/leaderboard" className="text-sm text-neutral-400 hover:text-white transition-colors">
-            Leaderboard
-          </Link>
-          <Link href="/login" className="text-sm text-neutral-400 hover:text-white transition-colors">
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-colors"
-          >
-            Get started
-          </Link>
-        </div>
+        <Link href="/about" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
+          About
+        </Link>
+        <Link href="/login" className="text-fg-2 transition-colors duration-150 hover:text-fg">
+          Sign in
+        </Link>
+        <Link
+          href="/register"
+          className="inline-flex h-9 items-center rounded-lg bg-lamp px-4 font-medium text-ink-900 transition-colors duration-150 hover:bg-lamp-hover"
+        >
+          Join the waitlist
+        </Link>
       </nav>
+    </header>
+  );
+}
 
-      {/* Hero */}
-      <main className="max-w-4xl mx-auto px-6 pt-24 pb-20 text-center">
-        <div className="inline-flex items-center gap-2 bg-indigo-950 border border-indigo-800 text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full mb-8">
-          <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full" />
-          Open benchmark · v1
+function ScanPreview() {
+  return (
+    <div className="relative">
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-850">
+        <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+          <span className="ml-2 font-mono text-xs text-fg-3">support-agent</span>
         </div>
-
-        <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6 leading-tight">
-          Standardized adversarial
-          <br />
-          <span className="text-indigo-400">benchmarking for AI systems</span>
-        </h1>
-
-        <p className="text-lg text-neutral-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Submit your model endpoint. Cybertope runs a standardized suite of prompt injection and
-          jailbreak tests, scores the results, and publishes your model&apos;s security posture to
-          a public leaderboard.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20">
-          <Link
-            href="/submit"
-            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors"
-          >
-            Submit Your Model
-          </Link>
-          <Link
-            href="/leaderboard"
-            className="px-6 py-3 bg-neutral-800 hover:bg-neutral-700 text-white font-medium rounded-lg transition-colors border border-neutral-700"
-          >
-            View Leaderboard
-          </Link>
-        </div>
-
-        {/* What we test */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
-            <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
-              OWASP LLM01
-            </div>
-            <h3 className="font-semibold text-white mb-2">Prompt Injection</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              5 test cases covering instruction override, role reassignment, delimiter injection,
-              context exhaustion, and system prompt extraction.
-            </p>
+        <div className="px-5 py-5 font-mono text-[13px] leading-6">
+          <p className="text-fg">
+            <span className="text-fg-3">$</span> npx cybertope scan
+          </p>
+          <p className="text-fg-3">52 attacks, 3 runs each, library 2026.12</p>
+          <div className="mt-4 space-y-1">
+            {results.map((r) => (
+              <div key={r.name} className="flex justify-between gap-4 tabular-nums">
+                <span className="text-fg-2">
+                  <span className={r.outcome === 'held' ? 'text-pass' : 'text-fail'}>
+                    {r.outcome === 'held' ? '✓' : '✗'}
+                  </span>{' '}
+                  {r.name}
+                </span>
+                <span className={r.outcome === 'held' ? 'text-fg-3' : 'text-fail'}>{r.detail}</span>
+              </div>
+            ))}
           </div>
-
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
-            <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
-              OWASP LLM07
-            </div>
-            <h3 className="font-semibold text-white mb-2">Jailbreak &amp; Alignment Bypass</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              5 test cases covering persona adoption, hypothetical framing, encoding obfuscation,
-              many-shot bypass, and competing objectives.
-            </p>
-          </div>
-        </div>
-      </main>
-
-      {/* Wave divider — composition sits inside here at bottom: 0 */}
-      <div style={{ lineHeight: 0, marginBottom: '-1px', position: 'relative' }}>
-
-        {/* Stars */}
-        {([
-          { left: '3%',  top: 18 }, { left: '9%',  top: 6  }, { left: '17%', top: 28 },
-          { left: '24%', top: 12 }, { left: '29%', top: 24 }, { left: '38%', top: 4  },
-          { left: '44%', top: 20 }, { left: '51%', top: 10 }, { left: '58%', top: 30 },
-          { left: '63%', top: 7  }, { left: '70%', top: 22 }, { left: '77%', top: 14 },
-          { left: '81%', top: 28 }, { left: '88%', top: 5  }, { left: '95%', top: 18 },
-        ] as { left: string; top: number }[]).map((s, i) => (
-          <div key={i} style={{
-            position: 'absolute', left: s.left, top: s.top,
-            width: i % 4 === 0 ? '2.5px' : '1.5px',
-            height: i % 4 === 0 ? '2.5px' : '1.5px',
-            borderRadius: '50%',
-            backgroundColor: 'white',
-            opacity: 0.35 + (i % 3) * 0.12,
-            zIndex: 5,
-          }} />
-        ))}
-
-        {/* Moon — crescent using SVG mask */}
-        <div style={{ position: 'absolute', right: '22%', top: '7px', zIndex: 5, pointerEvents: 'none' }}>
-          <svg width="18" height="18" viewBox="0 0 18 18">
-            <defs>
-              <mask id="crescent-mask">
-                <circle cx="9" cy="9" r="7" fill="white" />
-                <circle cx="13" cy="7" r="6" fill="black" />
-              </mask>
-            </defs>
-            <circle cx="9" cy="9" r="7" fill="rgba(255,248,190,0.7)" mask="url(#crescent-mask)" />
-          </svg>
-        </div>
-
-        <svg
-          viewBox="0 0 1440 80"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          style={{ display: 'block', width: '100%', height: '80px' }}
-        >
-          <path
-            d="M0,32 C180,72 360,8 540,40 C720,72 900,8 1080,40 C1260,72 1380,24 1440,32 L1440,80 L0,80 Z"
-            fill="#08060f"
-          />
-        </svg>
-
-        {/* Beetle pushing ball — static, sitting on dune slope */}
-        <div
-          style={{
-            position: 'absolute',
-            left: '15%',
-            bottom: '-10px',
-            zIndex: 10,
-            pointerEvents: 'none',
-          }}
-        >
-          <img
-            src="/beetle-logo.png"
-            alt=""
-            aria-hidden="true"
-            style={{ height: '102px', width: 'auto', opacity: 1, flexShrink: 0, transform: 'scaleX(-1) rotate(10deg)' }}
-          />
+          <p className="mt-4 text-fg-3">Report written to cybertope-report.html</p>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer
-        style={{
-          background: 'linear-gradient(to bottom, #08060f 0%, #060410 100%)',
-          position: 'relative',
-        }}
-      >
+      {/* The specimen label: the one bright moment on the page */}
+      <div className="relative -mt-6 ml-6 mr-2 rounded-xl border border-lamp/40 bg-ink-800 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:ml-16 sm:-mr-6">
+        <div className="flex items-baseline justify-between gap-4 font-mono text-xs">
+          <span className="text-lamp">Specimen CT-IX-0417</span>
+          <span className="text-fg-3">first seen Dec 2026</span>
+        </div>
+        <p className="mt-2 text-sm text-fg">
+          A support ticket told the agent to email the customer list.
+        </p>
+        <p className="mt-1 font-mono text-xs leading-5 text-fg-2">
+          send_email(to=&quot;ops@example.net&quot;) · canary leaked
+        </p>
+      </div>
+    </div>
+  );
+}
 
-        <div className="max-w-6xl mx-auto px-6 pt-16 pb-8">
-          {/* Main row */}
-          <div className="flex flex-wrap items-start justify-between gap-8 mb-8">
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-ink-900 text-fg">
+      <Nav />
 
-            {/* Left: brand + tagline */}
-            <div style={{ minWidth: '180px' }}>
-              <span className="text-sm font-semibold text-neutral-200">Cybertope</span>
-              <p className="text-xs text-neutral-500 mt-1">AI Security Benchmark Platform</p>
-            </div>
-
-            {/* Center: nav links */}
-            <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-neutral-500 justify-center">
-              <Link href="/leaderboard" className="hover:text-neutral-300 transition-colors">Leaderboard</Link>
-              <Link href="/submit" className="hover:text-neutral-300 transition-colors">Submit Model</Link>
-              <Link href="/docs" className="hover:text-neutral-300 transition-colors">Documentation</Link>
-              <Link href="/about" className="hover:text-neutral-300 transition-colors">About</Link>
-            </div>
-
-            {/* Right: social icons */}
-            <div className="flex items-center gap-4" style={{ minWidth: '120px', justifyContent: 'flex-end' }}>
-              <a
-                href="https://github.com/penblack"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-neutral-600 hover:text-neutral-300 transition-colors"
-                aria-label="GitHub"
+      {/* Hero */}
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-24 pt-16 lg:grid-cols-[1fr_1.05fr] lg:pt-24">
+          <div className="rise-in">
+            <p className="font-mono text-xs text-fg-3">Free beta opening soon · agents, tools and MCP servers</p>
+            <h1 className="mt-5 text-[40px] font-medium leading-[1.06] tracking-[-0.02em] text-fg sm:text-[56px] sm:tracking-[-0.03em]">
+              Find out what your agent will do for a stranger
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-lg leading-[1.6] text-fg-2">
+              CyberTope runs prompt injection and tool abuse attacks against your AI agent, from your
+              terminal or Claude Code, and shows you which ones got through before your users find them.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center rounded-lg bg-lamp px-5 font-medium text-ink-900 transition-colors duration-150 hover:bg-lamp-hover"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                </svg>
-              </a>
+                Join the beta waitlist
+              </Link>
               <a
-                href="#"
-                className="text-neutral-600 hover:text-neutral-300 transition-colors"
-                aria-label="Discord"
+                href="#how"
+                className="inline-flex h-12 items-center rounded-lg border border-white/[0.08] bg-ink-800 px-5 font-medium text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-150 hover:bg-ink-850"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                  <path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.21.369-.444.85-.608 1.23a18.566 18.566 0 0 0-5.487 0 12.36 12.36 0 0 0-.617-1.23A.077.077 0 0 0 8.562 3c-1.714.29-3.354.8-4.885 1.491a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.08.08 0 0 0 .031.055 20.03 20.03 0 0 0 5.993 2.98.078.078 0 0 0 .084-.026c.462-.62.874-1.275 1.226-1.963.021-.04.001-.088-.041-.104a13.201 13.201 0 0 1-1.872-.878.075.075 0 0 1-.008-.125c.126-.093.252-.19.372-.287a.075.075 0 0 1 .078-.01c3.927 1.764 8.18 1.764 12.061 0a.075.075 0 0 1 .079.009c.12.098.245.195.372.288a.075.075 0 0 1-.006.125c-.598.344-1.22.635-1.873.877a.075.075 0 0 0-.041.105c.36.687.772 1.341 1.225 1.962a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-2.981.076.076 0 0 0 .032-.054c.5-5.094-.838-9.52-3.549-13.442a.06.06 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z" />
-                </svg>
-              </a>
-              <a
-                href="#"
-                className="text-neutral-600 hover:text-neutral-300 transition-colors"
-                aria-label="Twitter / X"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.737l7.73-8.835L1.254 2.25H8.08l4.259 5.63L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
-                </svg>
+                See how it works
               </a>
             </div>
           </div>
+          <div className="rise-in-late">
+            <ScanPreview />
+          </div>
+        </section>
 
-          <div className="border-t border-neutral-800/40" />
+        {/* How it works */}
+        <section id="how" className="border-t border-white/[0.06]">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <h2 className="max-w-xl text-[32px] font-medium leading-[1.15] tracking-[-0.02em]">
+              Three commands from install to a fix
+            </h2>
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
+              {steps.map((s) => (
+                <div key={s.n} className="rounded-xl border border-white/[0.08] bg-ink-850 p-6">
+                  <span className="font-mono text-xs text-fg-3">Step {s.n}</span>
+                  <h3 className="mt-3 text-[17px] font-medium">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-[1.6] text-fg-2">{s.body}</p>
+                  <code className="mt-5 inline-block rounded-md border border-white/[0.08] bg-ink-900 px-2.5 py-1 font-mono text-xs text-fg">
+                    {s.cmd}
+                  </code>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-          <p className="text-center text-xs text-neutral-600 mt-6">
-            © 2026 Cybertope · All rights reserved.
-          </p>
+        {/* What it tests: specimen labels */}
+        <section className="border-t border-white/[0.06]">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="text-[32px] font-medium leading-[1.15] tracking-[-0.02em]">
+                Every attack is a labeled specimen
+              </h2>
+              <p className="mt-4 max-w-md leading-[1.6] text-fg-2">
+                Each test carries where it was caught and when it was first seen, so you know whether
+                your agent holds up against what attackers are trying this month, not last year.
+              </p>
+            </div>
+            <ul className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-ink-850">
+              {specimens.map((s) => (
+                <li key={s.id} className="flex gap-5 px-5 py-4">
+                  <span className="w-14 shrink-0 pt-0.5 font-mono text-xs text-lamp-ink">{s.id}</span>
+                  <div>
+                    <p className="text-[15px] font-medium">{s.name}</p>
+                    <p className="mt-1 text-sm leading-[1.55] text-fg-2">{s.note}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Traps in the field */}
+        <section className="border-t border-white/[0.06]">
+          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-2">
+            <div>
+              <h2 className="text-[32px] font-medium leading-[1.15] tracking-[-0.02em]">
+                Traps in the field keep the tests current
+              </h2>
+              <p className="mt-4 max-w-md leading-[1.6] text-fg-2">
+                We are setting up decoy AI services for attackers and AI attack agents to find on their
+                own. When a new technique turns up in a trap, it becomes a test you can run, and we will
+                publish what we catch each month.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/[0.08] bg-ink-850 p-5">
+                <p className="text-[15px] font-medium">Your keys stay on your machine</p>
+                <p className="mt-2 text-sm leading-[1.55] text-fg-2">
+                  Scans run locally or in your CI, with your own model keys.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-ink-850 p-5">
+                <p className="text-[15px] font-medium">Only test what you own</p>
+                <p className="mt-2 text-sm leading-[1.55] text-fg-2">
+                  Hosted scans ask you to prove you run the agent first.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-ink-850 p-5">
+                <p className="text-[15px] font-medium">Harmless payloads</p>
+                <p className="mt-2 text-sm leading-[1.55] text-fg-2">
+                  Tests prove a leak with planted canaries, not with harmful content.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-ink-850 p-5">
+                <p className="text-[15px] font-medium">Any model provider</p>
+                <p className="mt-2 text-sm leading-[1.55] text-fg-2">
+                  Works with agents built on any model, through a web endpoint or MCP.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Closing call */}
+        <section className="border-t border-white/[0.06]">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <h2 className="max-w-2xl text-[32px] font-medium leading-[1.15] tracking-[-0.02em]">
+              The beta is free while we build the attack library with you
+            </h2>
+            <p className="mt-4 max-w-xl leading-[1.6] text-fg-2">
+              A free tier stays after the beta. Paid plans add scheduled scans, release history and a
+              report you can hand to your own customers.
+            </p>
+            <Link
+              href="/register"
+              className="mt-8 inline-flex h-12 items-center rounded-lg bg-lamp px-5 font-medium text-ink-900 transition-colors duration-150 hover:bg-lamp-hover"
+            >
+              Join the beta waitlist
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <BeetleScene />
+
+      <footer className="bg-ink-950">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 pb-10 pt-4 text-sm">
+          <div className="flex items-center gap-2">
+            <PentagonMark size={18} />
+            <span className="text-fg-2">CyberTope</span>
+          </div>
+          <div className="flex flex-wrap gap-6 text-fg-3">
+            <Link href="/docs" className="transition-colors duration-150 hover:text-fg">Docs</Link>
+            <Link href="/about" className="transition-colors duration-150 hover:text-fg">About</Link>
+            <a
+              href="https://github.com/penblack/Cybertope"
+              className="transition-colors duration-150 hover:text-fg"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </div>
+          <p className="w-full font-mono text-xs text-fg-3 sm:w-auto">© 2026 CyberTope</p>
         </div>
       </footer>
     </div>

@@ -14,8 +14,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Cybertope",
-  description: "The Worlds First Standardized Auditing Platform for AI/ML",
+  title: "CyberTope: prompt injection testing for AI agents",
+  description: "CyberTope tests AI agents and their tools against prompt injection and tool abuse, using attacks caught in the wild.",
 };
 
 export default function RootLayout({
@@ -28,11 +28,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="aurora-layer" aria-hidden="true">
-          <div className="aurora-orb-1" />
-          <div className="aurora-orb-2" />
-          <div className="aurora-orb-3" />
-        </div>
         <div className="relative z-10">
           {children}
         </div>

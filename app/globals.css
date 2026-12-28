@@ -2,15 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Night-field palette (ink ramp). Surfaces stay neutral; lamp amber is the one accent.
+  Direction and passes follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0,
+  https://github.com/heydamir/unslop
+*/
 :root {
-  --background: #0d0914;
-  --foreground: #ededed;
+  --background: #0b0d14;
+  --foreground: #eef0f5;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer utilities {
@@ -19,41 +24,20 @@ body {
   }
 }
 
-/* Sentry-style aurora background */
-.aurora-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
+::selection {
+  background: rgba(240, 180, 76, 0.3);
 }
 
-.aurora-orb-1 {
-  position: absolute;
-  width: 120%;
-  height: 65%;
-  bottom: -25%;
-  left: -10%;
-  background: radial-gradient(ellipse at center, rgba(111, 45, 235, 0.5) 0%, rgba(111, 45, 235, 0.15) 40%, transparent 68%);
-  filter: blur(60px);
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rise-in-late {
+    animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+  }
 }
 
-.aurora-orb-2 {
-  position: absolute;
-  width: 65%;
-  height: 55%;
-  bottom: -15%;
-  right: -5%;
-  background: radial-gradient(ellipse at center, rgba(225, 55, 130, 0.35) 0%, transparent 62%);
-  filter: blur(70px);
-}
-
-.aurora-orb-3 {
-  position: absolute;
-  width: 55%;
-  height: 50%;
-  bottom: -10%;
-  left: -5%;
-  background: radial-gradient(ellipse at center, rgba(40, 65, 210, 0.3) 0%, transparent 65%);
-  filter: blur(80px);
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
