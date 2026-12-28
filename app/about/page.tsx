@@ -21,7 +21,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
       <SiteHeader current="about" />
-      <main className="mx-auto max-w-6xl px-6 pb-24 pt-14">
+      <main id="main" className="mx-auto max-w-6xl px-6 pb-24 pt-14">
         <div className="max-w-3xl">
           <p className="font-mono text-xs text-fg-3">About CyberTope</p>
           <h1 className="mt-5 font-serif text-[44px] font-medium leading-[1.04] tracking-[-0.015em] sm:text-[56px]">

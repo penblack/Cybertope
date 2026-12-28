@@ -14,7 +14,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
       <SiteHeader />
-      <main className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-12 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
+      <main id="main" className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-12 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
         <div>
           <p className="font-mono text-xs text-fg-3">Free beta · small groups</p>
           <h1 className="mt-5 max-w-xl font-serif text-[44px] font-medium leading-[1.05] tracking-[-0.015em]">

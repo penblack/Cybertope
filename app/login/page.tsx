@@ -21,7 +21,7 @@ export default function LoginPage({ searchParams }: { searchParams: { error?: st
   return (
     <div className="flex min-h-screen flex-col bg-ink-900 text-fg">
       <SiteHeader current="login" />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-16 px-6 pb-24 pt-14 lg:grid-cols-[1fr_0.85fr] lg:pt-20">
+      <main id="main" className="mx-auto grid w-full max-w-6xl flex-1 gap-16 px-6 pb-24 pt-14 lg:grid-cols-[1fr_0.85fr] lg:pt-20">
         <div>
           <p className="font-mono text-xs text-fg-3">{BETA_OPEN ? 'Beta testers' : 'Beta · not open yet'}</p>
           <h1 className="mt-5 max-w-xl font-serif text-[44px] font-medium leading-[1.05] tracking-[-0.015em]">

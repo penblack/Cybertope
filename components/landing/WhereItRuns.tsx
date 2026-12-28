@@ -147,7 +147,7 @@ export function WhereItRuns() {
               <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/[0.12]" />
             </div>
-            <pre key={tab.id} className="terminal-in overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.75] sm:text-[13px]">
+            <pre key={tab.id} className="terminal-in min-h-[318px] overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.75] sm:text-[13px]">
               {tab.lines.map((l, i) => (
                 <span key={i} className={`block min-h-[1.75em] whitespace-pre ${l.k ? TONE[l.k] : 'text-fg-2'}`} style={{ animationDelay: `${i * 35}ms` }}>
                   {l.t}

@@ -56,7 +56,7 @@ export default async function SharedReport({ params }: { params: { token: string
         </Link>
         <span className="font-mono text-xs text-fg-3">Shared report</span>
       </header>
-      <main className="mx-auto max-w-4xl px-6 pb-24 pt-10">
+      <main id="main" className="mx-auto max-w-4xl px-6 pb-24 pt-10">
         <p className="font-mono text-xs text-fg-3">
           {r.target} · scanned {date} · library {r.library_version} · engine {r.engine_version}
         </p>

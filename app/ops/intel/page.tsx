@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { PentagonMark } from '@/components/brand/PentagonMark';
 import { getAnon } from '@/lib/supabase/admin';
 import { AutoRefresh } from './AutoRefresh';
+import { Captures, type Capture } from './Captures';
+import { COUNTRY_XY, MAP_H, MAP_W } from '@/components/landing/map-data';
 
 // Owner-only view of what the decoys are catching. The data comes from intel_dashboard(),
 // which returns nothing without the owner's key. Captured text is attacker-written: it is
@@ -17,12 +19,6 @@ export const metadata: Metadata = {
 };
 
 type Decoy = { id: string; label: string; active: boolean; total: number; day: number; last_at: string | null };
-type Capture = {
-  at: string; decoy: string; channel: string; method: string | null; path: string | null; category: string | null;
-  agent: boolean | null; obfuscation: string[] | null; ua: string | null; body: string; truncated: boolean; source: string | null;
-  country?: string | null; org?: string | null; asn?: number | null; session?: string | null; seq?: number | null; gap_ms?: number | null;
-  summary?: string | null; model?: string | null; tools?: unknown; tool?: string | null; client?: unknown; auth?: unknown;
-};
 type Session = {
   session: string; steps: number; country: string | null; org: string | null; channels: string[]; first_at: string; last_at: string;
   median_gap_ms: number | null; attacks: number; agent: boolean; path: string[];
@@ -59,13 +55,6 @@ function gap(ms: number | null | undefined) {
   if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`;
   return `${Math.round(ms / 60000)} min`;
 }
-// Text for owner eyes only, still plain text
-function plain(v: unknown, max = 600) {
-  if (v == null) return '';
-  const t = typeof v === 'string' ? v : JSON.stringify(v);
-  return t.length > max ? `${t.slice(0, max)}…` : t;
-}
-
 async function load(key: string | undefined): Promise<Data | null> {
   if (!key) return null;
   const db = getAnon();
@@ -165,19 +154,53 @@ export default async function OwnerIntel({ searchParams }: { searchParams: { tri
   const maxHour = Math.max(1, ...d.timeline.map((t) => t.n));
   const cats = Object.entries(d.categories).map(([k, n]) => ({ label: CATEGORY[k] ?? k, n })).sort((a, b) => b.n - a.n);
   const chans = Object.entries(d.channels).map(([k, n]) => ({ label: CHANNEL[k] ?? k, n })).sort((a, b) => b.n - a.n);
+  const places = Object.fromEntries(d.decoys.map((x) => [x.id, PLACE[x.label] ?? x.label]));
+
+  // A few plain-language lines on what stands out, computed from the same data.
+  const highlights: string[] = [];
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+  if (d.totals.day) highlights.push(`${d.totals.day} hits in the last 24 hours, ${d.totals.hour} in the last hour.`);
+  if (d.totals.all) highlights.push(`${pct(d.totals.attacks, d.totals.all)}% of all captures were attacks; ${pct(d.totals.agents, d.totals.sources)}% of sources looked like automated agents.`);
+  const peak = d.timeline.reduce<{ hour: string; n: number } | null>((m, t) => (!m || t.n > m.n ? t : m), null);
+  if (peak && peak.n > 0) highlights.push(`Busiest hour in the last two days: ${new Date(peak.hour).toUTCString().slice(17, 22)} UTC on ${new Date(peak.hour).toUTCString().slice(0, 11)}, with ${peak.n} hits.`);
+  const topNet = d.networks?.[0];
+  if (topNet) highlights.push(`Most active network: ${topNet.org ?? 'unknown'} (AS${topNet.asn}), ${topNet.n} hits from ${topNet.sources} source${topNet.sources === 1 ? '' : 's'}.`);
+  const fastest = d.sessions?.filter((x) => x.median_gap_ms != null && x.steps >= 3).sort((a, b) => (a.median_gap_ms ?? 0) - (b.median_gap_ms ?? 0))[0];
+  if (fastest) highlights.push(`Fastest multi-step visit: ${fastest.steps} steps about ${gap(fastest.median_gap_ms)} apart, from ${countryName(fastest.country)}${fastest.agent ? ', flagged as an agent' : ''}.`);
+  const silent = d.decoys.filter((x) => x.active && (!x.last_at || now - new Date(x.last_at).getTime() > 6 * 3600 * 1000));
+  if (silent.length) highlights.push(`${silent.map((x) => PLACE[x.label] ?? x.label).join(' and ')} ${silent.length === 1 ? 'has' : 'have'} caught nothing for 6 hours. Worth checking ${silent.length === 1 ? 'it is' : 'they are'} up.`);
+
+  // Country dots for the map, sized by hits
+  const dots = (d.countries ?? [])
+    .filter((c) => COUNTRY_XY[c.country])
+    .map((c) => ({ ...c, xy: COUNTRY_XY[c.country] }));
+  const maxCountry = Math.max(1, ...dots.map((c) => c.n));
 
   return (
     <Shell>
-      <AutoRefresh />
       <div className="flex flex-wrap items-end justify-between gap-4 pt-6">
         <div>
           <h1 className="font-serif text-[34px] font-medium leading-tight">Decoy activity</h1>
           <p className="mt-1 text-sm text-fg-2">Everything the decoys caught, updated every 30 seconds. Captured text is shown as plain text only.</p>
         </div>
-        <form method="post" action="/ops/intel/leave">
-          <button className="text-xs text-fg-3 underline-offset-4 hover:text-fg hover:underline">Lock this browser</button>
-        </form>
+        <div className="flex flex-wrap items-center gap-4">
+          <AutoRefresh generatedAt={d.generated_at} />
+          <form method="post" action="/ops/intel/leave">
+            <button className="text-xs text-fg-3 underline-offset-4 hover:text-fg hover:underline">Lock this browser</button>
+          </form>
+        </div>
       </div>
+
+      {highlights.length > 0 && (
+        <ul className="mt-6 grid gap-2 md:grid-cols-2" aria-label="What stands out">
+          {highlights.map((h) => (
+            <li key={h} className="flex gap-2.5 rounded-lg border border-lamp/20 bg-lamp/[0.04] px-3.5 py-2.5 text-sm text-fg-2">
+              <span aria-hidden="true" className="text-lamp">●</span>
+              {h}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Captured, all time" value={d.totals.all} />
@@ -225,6 +248,27 @@ export default async function OwnerIntel({ searchParams }: { searchParams: { tri
         <Panel title="Most-probed paths"><Bars rows={d.top_paths.slice(0, 6).map((p) => ({ label: p.path, n: p.n }))} /></Panel>
       </div>
 
+      {dots.length > 0 && (
+        <Panel title="Where hits came from" className="mt-3">
+          <div className="relative mt-4" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/attack-map.svg" alt="" className="absolute inset-0 h-full w-full select-none opacity-80" draggable={false} />
+            <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`Hits by country: ${dots.slice(0, 8).map((c) => `${countryName(c.country)} ${c.n}`).join(', ')}`}>
+              {dots.map((c) => (
+                <g key={c.country}>
+                  <circle cx={c.xy[0]} cy={c.xy[1]} r={4 + Math.sqrt(c.n / maxCountry) * 16} className={c.attacks ? 'fill-[#ec7a5c]' : 'fill-[#c9a47e]'} opacity={0.35} />
+                  <circle cx={c.xy[0]} cy={c.xy[1]} r={2.5} className={c.attacks ? 'fill-[#ec7a5c]' : 'fill-[#c9a47e]'} />
+                  <title>{`${countryName(c.country)}: ${c.n} hits${c.attacks ? `, ${c.attacks} attacks` : ''}`}</title>
+                </g>
+              ))}
+            </svg>
+          </div>
+          <p className="mt-2 font-mono text-[11px] text-fg-3">
+            <span className="inline-block h-2 w-2 rounded-full bg-lamp" /> hits · <span className="inline-block h-2 w-2 rounded-full bg-fail" /> includes attacks · circle size follows hit count
+          </p>
+        </Panel>
+      )}
+
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Panel title={`Countries (${d.totals.countries ?? 0})`}>
           {d.countries?.length ? (
@@ -268,50 +312,7 @@ export default async function OwnerIntel({ searchParams }: { searchParams: { tri
         <Bars rows={d.top_agents.map((a) => ({ label: a.ua, n: a.n }))} />
       </Panel>
 
-      <Panel title={`Latest captures (${d.latest.length})`} className="mt-3">
-        <ul className="mt-3 divide-y divide-white/[0.06]">
-          {d.latest.map((c, i) => (
-            <li key={`${c.at}-${i}`} className="py-3">
-              <details>
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <span className="font-mono text-xs text-fg-3">{ago(c.at, now)}</span>
-                  <span className="font-mono text-xs text-fg-2">{c.method ?? ''} {c.path ?? CHANNEL[c.channel] ?? c.channel}</span>
-                  <span className={`rounded px-1.5 py-0.5 text-[11px] ${c.category ? 'bg-fail/15 text-fail' : 'bg-ink-800 text-fg-3'}`}>
-                    {c.category ? CATEGORY[c.category] : 'No attack'}
-                  </span>
-                  {c.agent ? <span className="rounded bg-shell/15 px-1.5 py-0.5 text-[11px] text-shell">Agent</span> : null}
-                  <span className="text-xs text-fg-3">{PLACE[d.decoys.find((x) => x.id === c.decoy)?.label ?? ''] ?? c.decoy}</span>
-                  {c.country ? <span className="text-xs text-fg-2">from {countryName(c.country)}</span> : null}
-                </summary>
-                <div className="mt-3 space-y-2">
-                  {c.summary ? <p className="text-xs text-fg-2">In short: {c.summary}</p> : null}
-                  {c.org || c.session ? (
-                    <p className="font-mono text-[11px] text-fg-3">
-                      {c.org ? `Network: ${c.org}${c.asn ? ` (AS${c.asn})` : ''}` : ''}
-                      {c.session ? `${c.org ? ' · ' : ''}Visit ${c.session}, step ${c.seq ?? 1}${c.gap_ms != null ? `, ${gap(c.gap_ms)} after the last` : ''}` : ''}
-                    </p>
-                  ) : null}
-                  {c.model || c.tool || c.tools ? (
-                    <p className="break-all font-mono text-[11px] text-fg-3">
-                      {c.model ? `Model asked for: ${plain(c.model, 80)} ` : ''}{c.tool ? `Tool called: ${plain(c.tool, 80)} ` : ''}{c.tools ? `Tools offered: ${plain(c.tools, 300)}` : ''}
-                    </p>
-                  ) : null}
-                  {c.client ? <p className="break-all font-mono text-[11px] text-fg-3">Client: {plain(c.client, 200)}</p> : null}
-                  {c.auth ? <p className="break-all font-mono text-[11px] text-fg-3">Credentials sent: {plain(c.auth, 120)} (never stored in full)</p> : null}
-                  {c.ua ? <p className="break-all font-mono text-[11px] text-fg-3">UA: {c.ua}</p> : null}
-                  {c.obfuscation?.length ? <p className="text-xs text-fg-3">Hidden with: {c.obfuscation.join(', ')}</p> : null}
-                  <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-white/[0.06] bg-ink-950 p-3 font-mono text-[12px] leading-5 text-fg-2">
-                    {c.body || '(empty body)'}
-                  </pre>
-                  <p className="font-mono text-[11px] text-fg-3">
-                    Source {c.source ?? 'unknown'} (scrambled){c.truncated ? ' · shortened here, full text kept in the database' : ''}
-                  </p>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <Captures latest={d.latest} places={places} now={now} />
     </Shell>
   );
 }

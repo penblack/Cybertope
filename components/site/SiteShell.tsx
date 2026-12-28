@@ -15,6 +15,13 @@ export function SiteHeader({ current }: { current?: 'docs' | 'attacks' | 'about'
     </Link>
   );
   return (
+    <>
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink-800 focus:px-3 focus:py-2"
+    >
+      Skip to content
+    </a>
     <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
       <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-lamp/70">
         <PentagonMark size={24} />
@@ -33,6 +40,7 @@ export function SiteHeader({ current }: { current?: 'docs' | 'attacks' | 'about'
         </Link>
       </nav>
     </header>
+    </>
   );
 }
 

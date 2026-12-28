@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-ink-900 text-fg">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-20">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-20">
         <p className="font-mono text-xs text-lamp">Specimen not found · 404</p>
         <h1 className="mt-5 max-w-2xl font-serif text-[44px] font-medium leading-[1.05] tracking-[-0.015em]">
           Nothing turned up in this trap
