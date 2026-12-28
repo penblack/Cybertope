@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { NOINDEX } from '@/lib/seo';
 
-export const metadata = { title: 'Leaderboard retired · CyberTope' };
+export const metadata: Metadata = { title: 'Leaderboard retired · CyberTope', robots: NOINDEX };
 
 // The public leaderboard is retired. It published scores for any endpoint without
 // proof of ownership, and its query exposed submitters' email addresses.

@@ -1,9 +1,16 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { NOINDEX } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { SignInForm } from '@/components/auth/SignInForm';
 
-export const metadata: Metadata = { title: 'Sign in · CyberTope' };
+// Sign-in is for invited beta users, so it stays out of search results.
+export const metadata: Metadata = {
+  title: 'Sign in · CyberTope',
+  description: 'Sign in to CyberTope with an email link. The beta is invite-only.',
+  alternates: { canonical: '/login' },
+  robots: NOINDEX,
+};
 export const dynamic = 'force-dynamic';
 
 // Sign-in opens to invited beta testers once NEXT_PUBLIC_BETA_OPEN=1 is set in Vercel

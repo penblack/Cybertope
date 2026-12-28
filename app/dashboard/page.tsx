@@ -1,4 +1,6 @@
 import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { NOINDEX } from '@/lib/seo';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/auth-helpers-nextjs';
@@ -7,6 +9,8 @@ import { CreateToken } from '@/components/dashboard/CreateToken';
 import { ShareScan } from '@/components/dashboard/ShareScan';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Dashboard · CyberTope', robots: NOINDEX };
 
 type Scan = { id: string; target_name: string; source: string; finished_at: string; held: number; failed: number; skipped: number; worst: string | null; library_version: string };
 

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 
-export const metadata: Metadata = {
-  title: 'About · CyberTope',
+export const metadata: Metadata = pageMetadata({
+  title: 'About CyberTope: testing AI agents with attacks caught in the wild',
   description: 'Why CyberTope tests AI agents with attacks caught in the wild, and the rules it follows.',
-};
+  path: '/about',
+});
 
 const principles = [
   ['Attacks from the field, not a fixed list', 'Our decoys catch what attackers and AI attack agents actually try. New techniques become tests, so your agent faces this month’s attacks, not last year’s.'],

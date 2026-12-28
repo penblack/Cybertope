@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { SiteHeader, SiteFooter, Code } from '@/components/site/SiteShell';
 
-export const metadata: Metadata = {
-  title: 'Docs · CyberTope',
+export const metadata: Metadata = pageMetadata({
+  title: 'CyberTope docs: CLI, Claude Code plugin and CI setup',
   description: 'Set up the CyberTope CLI and Claude Code plugin, configure a target, run scans in CI and read the results.',
-};
+  path: '/docs',
+});
 
 const sections = [
   ['quick-start', 'Quick start'],

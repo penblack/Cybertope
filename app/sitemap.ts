@@ -1,0 +1,14 @@
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
+
+// Only public marketing and docs pages. Private, signed-in, shared-report and
+// decoy-related paths are left out on purpose.
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
+  return [
+    { url: `${SITE_URL}/`, lastModified, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}/docs`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/about`, lastModified, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/register`, lastModified, changeFrequency: 'monthly', priority: 0.5 },
+  ];
+}

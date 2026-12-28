@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Join the beta waitlist · CyberTope',
   description: 'Get early access to CyberTope, prompt injection and tool abuse testing for AI agents.',
-};
+  path: '/register',
+});
 
 // The beta is invite-only, so "register" is the waitlist for now.
 export default function RegisterPage() {

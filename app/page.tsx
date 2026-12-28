@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { pageMetadata, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/seo';
 import { PentagonMark } from '@/components/brand/PentagonMark';
 import { AttackLab } from '@/components/landing/AttackLab';
 import { TrapStory } from '@/components/landing/TrapStory';
@@ -11,6 +13,39 @@ import { FieldFooter } from '@/components/landing/FieldFooter';
 // Motion by motion.dev for the interactive pieces; plain CSS for everything else.
 
 const WAITLIST = '/register';
+
+export const metadata: Metadata = pageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: '/' });
+
+// Structured data so search engines can match the brand name to this site.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#org`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/cybertope-logo.png`,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#site`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { '@id': `${SITE_URL}/#org` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: SITE_NAME,
+      url: SITE_URL,
+      applicationCategory: 'SecurityApplication',
+      operatingSystem: 'macOS, Linux, Windows',
+      description: SITE_DESCRIPTION,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher: { '@id': `${SITE_URL}/#org` },
+    },
+  ],
+};
 
 const steps = [
   {
@@ -91,6 +126,10 @@ function Nav() {
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink-800 focus:px-3 focus:py-2"
