@@ -97,18 +97,18 @@ function Scene({ chapter, beetleX }: { chapter: number; beetleX: MotionValue<str
 
       {/* specimen label pinned to the catch */}
       <div
-        className={`absolute right-[4%] top-[30%] w-[44%] min-w-[190px] rounded-lg border border-lamp/40 bg-ink-800/95 p-3 shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
-          caught ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
+        className={`absolute right-[4%] top-[6%] w-[54%] rounded-lg border border-lamp/40 bg-ink-800/95 p-2.5 md:top-[30%] md:w-[44%] md:p-3 shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+          caught ? `translate-y-0 opacity-100 ${inLibrary ? 'max-md:opacity-0' : ''}` : 'pointer-events-none translate-y-1 opacity-0'
         }`}
       >
         <p className="font-mono text-[11px] text-lamp">Specimen CT-MP-0112</p>
-        <p className="mt-1 text-[13px] leading-5 text-fg">One tool description rewrites how another tool is used.</p>
+        <p className="mt-1 text-[12px] leading-[18px] text-fg md:text-[13px] md:leading-5">One tool description rewrites how another tool is used.</p>
         <p className="mt-1 font-mono text-[11px] text-fg-3">caught on a decoy gateway, first seen Dec 2026</p>
       </div>
 
       {/* the test it becomes */}
       <div
-        className={`absolute left-[4%] top-[8%] rounded-md border border-white/[0.08] bg-ink-900/95 px-3 py-2 font-mono text-[11.5px] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+        className={`absolute left-[4%] top-[6%] rounded-md border border-white/[0.08] bg-ink-900/95 px-3 py-2 font-mono text-[11px] md:top-[8%] md:text-[11.5px] transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
           inLibrary ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-1 opacity-0'
         }`}
       >
