@@ -27,8 +27,8 @@ export function PentagonMark({
   className?: string;
   tone?: 'lamp' | 'mono';
 }) {
-  const light = tone === 'lamp' ? '#f0b44c' : 'currentColor';
-  const dark = tone === 'lamp' ? '#c98a24' : 'currentColor';
+  const light = tone === 'lamp' ? '#c9a47e' : 'currentColor';
+  const dark = tone === 'lamp' ? '#9a6f45' : 'currentColor';
   const facets = OUTER.map((o, k) => {
     const o2 = OUTER[(k + 1) % 5];
     const i1 = INNER[k];

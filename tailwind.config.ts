@@ -23,11 +23,11 @@ const config: Config = {
           2: "#a3a9b8",
           3: "#7a8296",
         },
-        // Lamp amber, the one accent
+        // Tan and bronze, the one accent
         lamp: {
-          DEFAULT: "#f0b44c",
-          hover: "#f5c46c",
-          ink: "#d99a2b",
+          DEFAULT: "#c9a47e",
+          hover: "#d8b791",
+          ink: "#b58a5c",
         },
         pass: "#4cc38a",
         fail: "#e5484d",
