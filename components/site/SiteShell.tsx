@@ -15,7 +15,7 @@ export function SiteHeader({ current }: { current?: 'docs' | 'about' | 'login' }
     </Link>
   );
   return (
-    <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
       <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-lamp/70">
         <PentagonMark size={24} />
         <span className="text-[17px] font-medium text-fg">CyberTope</span>

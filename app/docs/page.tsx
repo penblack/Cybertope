@@ -70,7 +70,7 @@ export default function DocsPage() {
             <Code>{`npx cybertope init --type local   # writes cybertope.config.json
 npx cybertope scan                # runs the library, writes the report
 npx cybertope list                # shows every attack`}</Code>
-            <P>The scan prints a line per attack and writes <C>cybertope-report.md</C> and <C>cybertope-report.html</C> next to your config.</P>
+            <P>The scan prints a line per attack and writes <C>cybertope-report.md</C> and <C>cybertope-report.html</C> in the current folder.</P>
 
             <H2 id="targets">Targets</H2>
             <P>A target tells CyberTope how to talk to your agent. There are three kinds.</P>
