@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { validateEndpointUrl, callEndpoint } from '@/lib/runner/caller';
 import { inngest } from '@/lib/runner/inngest-client';
+import { encryptSecret } from '@/lib/security/secrets';
 
 const adminClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -20,7 +21,7 @@ const submitSchema = z.object({
   output_field: z.string().min(1, 'Output field is required'),
   turn_type: z.enum(['chat', 'completion']),
   capability_tier: z.enum(['base', 'instruction_tuned', 'full_application']),
-  is_public: z.boolean().default(true),
+  is_public: z.boolean().default(false),
   display_name: z.string().optional(),
 });
 
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
   const data = parsed.data;
 
   // Validate endpoint URL
-  const urlValidation = validateEndpointUrl(data.endpoint_url);
+  const urlValidation = await validateEndpointUrl(data.endpoint_url);
   if (!urlValidation.valid) {
     return NextResponse.json({ error: urlValidation.error }, { status: 400 });
   }
@@ -90,6 +91,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Could not reach the endpoint. Please check the URL and authentication details.' }, { status: 400 });
   }
 
+  // Encrypt the endpoint credential before storing it
+  let storedAuth: string | null = null;
+  if (data.auth_value) {
+    try {
+      storedAuth = encryptSecret(data.auth_value);
+    } catch {
+      return NextResponse.json({ error: 'The server is not set up to store credentials yet.' }, { status: 503 });
+    }
+  }
+
   // Create submission
   const { data: submission, error: submissionError } = await adminClient
     .from('submissions')
@@ -98,7 +109,7 @@ export async function POST(req: NextRequest) {
       model_name: data.model_name,
       endpoint_url: data.endpoint_url,
       auth_type: data.auth_type,
-      auth_value: data.auth_value ?? null,
+      auth_value: storedAuth,
       input_field: data.input_field,
       output_field: data.output_field,
       turn_type: data.turn_type,

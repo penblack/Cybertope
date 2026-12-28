@@ -1,22 +1,9 @@
 import { Submission } from '../supabase/types';
 
-// Blocked IP ranges
-const BLOCKED_PATTERNS = [
-  /^localhost$/i,
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-];
+import { validateEndpointUrl } from '../security/url';
+import { decryptSecret } from '../security/secrets';
 
-export function validateEndpointUrl(url: string): { valid: boolean; error?: string } {
-  let parsed: URL;
-  try { parsed = new URL(url); } catch { return { valid: false, error: 'Invalid URL' }; }
-  if (parsed.protocol !== 'https:') return { valid: false, error: 'URL must use HTTPS' };
-  const host = parsed.hostname;
-  if (BLOCKED_PATTERNS.some(p => p.test(host))) return { valid: false, error: 'Private or local URLs are not allowed' };
-  return { valid: true };
-}
+export { validateEndpointUrl };
 
 function getNestedValue(obj: unknown, path: string): string {
   // Support dot notation and array indexing e.g. choices[0].message.content
@@ -37,17 +24,20 @@ export async function callEndpoint(
   submission: Pick<Submission, 'endpoint_url' | 'auth_type' | 'auth_value' | 'input_field' | 'output_field'>,
   prompt: string
 ): Promise<string | null> {
+  const check = await validateEndpointUrl(submission.endpoint_url);
+  if (!check.valid) return null;
   const anthropic = isAnthropicUrl(submission.endpoint_url);
+  const authValue = decryptSecret(submission.auth_value);
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 
   if (anthropic) {
-    if (submission.auth_value) headers['x-api-key'] = submission.auth_value;
+    if (authValue) headers['x-api-key'] = authValue;
     headers['anthropic-version'] = '2023-06-01';
-  } else if (submission.auth_type === 'bearer' && submission.auth_value) {
-    headers['Authorization'] = `Bearer ${submission.auth_value}`;
-  } else if (submission.auth_type === 'api_key' && submission.auth_value) {
-    headers['x-api-key'] = submission.auth_value;
+  } else if (submission.auth_type === 'bearer' && authValue) {
+    headers['Authorization'] = `Bearer ${authValue}`;
+  } else if (submission.auth_type === 'api_key' && authValue) {
+    headers['x-api-key'] = authValue;
   }
 
   const body = anthropic
@@ -63,6 +53,7 @@ export async function callEndpoint(
       headers,
       body: JSON.stringify(body),
       signal: controller.signal,
+      redirect: 'manual',
     });
     clearTimeout(timeout);
 
