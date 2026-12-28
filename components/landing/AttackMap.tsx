@@ -175,14 +175,15 @@ export function AttackMap() {
             </div>
           )}
 
-          {showingExample && (
-            <p className="absolute bottom-[4%] left-1/2 w-[min(520px,90%)] -translate-x-1/2 rounded-lg border border-white/[0.08] bg-ink-900/90 px-4 py-3 text-center text-[13px] leading-5 text-fg-2">
-              {live
-                ? 'No hits in the last 24 hours. The ping shown is an example, not live data.'
-                : 'The live feed is being connected. Until it is, the ping shown is an example, not live data.'}
-            </p>
-          )}
         </div>
+
+        {showingExample && (
+          <p className="mt-4 rounded-lg border border-white/[0.08] bg-ink-850 px-4 py-3 text-[14px] leading-6 text-fg-2">
+            {live
+              ? 'No hits in the last 24 hours. The ping on the map is an example, not live data.'
+              : 'The live feed is being connected. Until it is, the ping on the map is an example, not live data.'}
+          </p>
+        )}
 
         {/* the same hits as text, for reading and for screen readers */}
         {live && events.length > 0 && (
