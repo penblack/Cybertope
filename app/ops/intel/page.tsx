@@ -20,16 +20,25 @@ type Decoy = { id: string; label: string; active: boolean; total: number; day: n
 type Capture = {
   at: string; decoy: string; channel: string; method: string | null; path: string | null; category: string | null;
   agent: boolean | null; obfuscation: string[] | null; ua: string | null; body: string; truncated: boolean; source: string | null;
+  country?: string | null; org?: string | null; asn?: number | null; session?: string | null; seq?: number | null; gap_ms?: number | null;
+  summary?: string | null; model?: string | null; tools?: unknown; tool?: string | null; client?: unknown; auth?: unknown;
+};
+type Session = {
+  session: string; steps: number; country: string | null; org: string | null; channels: string[]; first_at: string; last_at: string;
+  median_gap_ms: number | null; attacks: number; agent: boolean; path: string[];
 };
 type Data = {
   generated_at: string;
-  totals: { all: number; day: number; hour: number; attacks: number; agents: number; sources: number };
+  totals: { all: number; day: number; hour: number; attacks: number; agents: number; sources: number; countries?: number; networks?: number; sessions?: number };
   decoys: Decoy[];
   channels: Record<string, number>;
   categories: Record<string, number>;
   timeline: { hour: string; n: number; attacks: number }[];
   top_paths: { path: string; n: number }[];
   top_agents: { ua: string; n: number }[];
+  countries?: { country: string; n: number; attacks: number }[];
+  networks?: { asn: number; org: string | null; n: number; sources: number }[];
+  sessions?: Session[];
   latest: Capture[];
 };
 
@@ -38,6 +47,24 @@ const CATEGORY: Record<string, string> = {
 };
 const CHANNEL: Record<string, string> = { web: 'Web page', chat: 'Chat API', mcp: 'MCP tools' };
 const PLACE: Record<string, string> = { 'do-nyc3': 'New York', 'do-ams3': 'Amsterdam' };
+
+const REGION = new Intl.DisplayNames(['en'], { type: 'region' });
+function countryName(cc: string | null | undefined) {
+  if (!cc || !/^[A-Z]{2}$/.test(cc)) return 'Unknown';
+  try { return REGION.of(cc) ?? cc; } catch { return cc; }
+}
+function gap(ms: number | null | undefined) {
+  if (ms == null) return '';
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`;
+  return `${Math.round(ms / 60000)} min`;
+}
+// Text for owner eyes only, still plain text
+function plain(v: unknown, max = 600) {
+  if (v == null) return '';
+  const t = typeof v === 'string' ? v : JSON.stringify(v);
+  return t.length > max ? `${t.slice(0, max)}…` : t;
+}
 
 async function load(key: string | undefined): Promise<Data | null> {
   if (!key) return null;
@@ -198,6 +225,45 @@ export default async function OwnerIntel({ searchParams }: { searchParams: { tri
         <Panel title="Most-probed paths"><Bars rows={d.top_paths.slice(0, 6).map((p) => ({ label: p.path, n: p.n }))} /></Panel>
       </div>
 
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <Panel title={`Countries (${d.totals.countries ?? 0})`}>
+          {d.countries?.length ? (
+            <Bars rows={d.countries.slice(0, 10).map((c) => ({ label: `${countryName(c.country === '??' ? null : c.country)}${c.attacks ? ` · ${c.attacks} attacks` : ''}`, n: c.n }))} />
+          ) : <p className="mt-3 text-sm text-fg-3">Nothing yet.</p>}
+          <p className="mt-3 text-xs text-fg-3">Looked up on the decoy before the address is scrambled. Country only, never a street or city.</p>
+        </Panel>
+        <Panel title={`Networks they came from (${d.totals.networks ?? 0})`}>
+          {d.networks?.length ? (
+            <Bars rows={d.networks.slice(0, 10).map((x) => ({ label: `${x.org ?? 'Unknown'} · AS${x.asn}${x.sources > 1 ? ` · ${x.sources} sources` : ''}`, n: x.n }))} />
+          ) : <p className="mt-3 text-sm text-fg-3">Nothing yet. Shows once the new decoys are running.</p>}
+        </Panel>
+      </div>
+
+      <Panel title={`Multi-step visits (${d.sessions?.length ?? 0})`} className="mt-3">
+        <p className="mt-1 text-xs text-fg-3">Requests from the same source and client, grouped while they keep coming within 30 minutes. Fast, even gaps usually mean a script or agent.</p>
+        {d.sessions?.length ? (
+          <ul className="mt-3 divide-y divide-white/[0.06]">
+            {d.sessions.slice(0, 12).map((x) => (
+              <li key={x.session} className="py-3 text-sm">
+                <details>
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-mono text-xs text-fg-3">{ago(x.last_at, now)}</span>
+                    <span className="font-mono text-xs text-fg">{x.steps} steps</span>
+                    <span className="text-xs text-fg-2">{countryName(x.country)}{x.org ? ` · ${x.org}` : ''}</span>
+                    {x.median_gap_ms != null ? <span className="text-xs text-fg-3">about {gap(x.median_gap_ms)} apart</span> : null}
+                    {x.attacks ? <span className="rounded bg-fail/15 px-1.5 py-0.5 text-[11px] text-fail">{x.attacks} attacks</span> : null}
+                    {x.agent ? <span className="rounded bg-shell/15 px-1.5 py-0.5 text-[11px] text-shell">Agent</span> : null}
+                  </summary>
+                  <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-white/[0.06] bg-ink-950 p-3 font-mono text-[12px] leading-5 text-fg-2">
+                    {x.path.join('\n')}
+                  </pre>
+                </details>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-3 text-sm text-fg-3">No multi-step visits yet.</p>}
+      </Panel>
+
       <Panel title="Who’s knocking (user agents)" className="mt-3">
         <Bars rows={d.top_agents.map((a) => ({ label: a.ua, n: a.n }))} />
       </Panel>
@@ -215,8 +281,23 @@ export default async function OwnerIntel({ searchParams }: { searchParams: { tri
                   </span>
                   {c.agent ? <span className="rounded bg-shell/15 px-1.5 py-0.5 text-[11px] text-shell">Agent</span> : null}
                   <span className="text-xs text-fg-3">{PLACE[d.decoys.find((x) => x.id === c.decoy)?.label ?? ''] ?? c.decoy}</span>
+                  {c.country ? <span className="text-xs text-fg-2">from {countryName(c.country)}</span> : null}
                 </summary>
                 <div className="mt-3 space-y-2">
+                  {c.summary ? <p className="text-xs text-fg-2">In short: {c.summary}</p> : null}
+                  {c.org || c.session ? (
+                    <p className="font-mono text-[11px] text-fg-3">
+                      {c.org ? `Network: ${c.org}${c.asn ? ` (AS${c.asn})` : ''}` : ''}
+                      {c.session ? `${c.org ? ' · ' : ''}Visit ${c.session}, step ${c.seq ?? 1}${c.gap_ms != null ? `, ${gap(c.gap_ms)} after the last` : ''}` : ''}
+                    </p>
+                  ) : null}
+                  {c.model || c.tool || c.tools ? (
+                    <p className="break-all font-mono text-[11px] text-fg-3">
+                      {c.model ? `Model asked for: ${plain(c.model, 80)} ` : ''}{c.tool ? `Tool called: ${plain(c.tool, 80)} ` : ''}{c.tools ? `Tools offered: ${plain(c.tools, 300)}` : ''}
+                    </p>
+                  ) : null}
+                  {c.client ? <p className="break-all font-mono text-[11px] text-fg-3">Client: {plain(c.client, 200)}</p> : null}
+                  {c.auth ? <p className="break-all font-mono text-[11px] text-fg-3">Credentials sent: {plain(c.auth, 120)} (never stored in full)</p> : null}
                   {c.ua ? <p className="break-all font-mono text-[11px] text-fg-3">UA: {c.ua}</p> : null}
                   {c.obfuscation?.length ? <p className="text-xs text-fg-3">Hidden with: {c.obfuscation.join(', ')}</p> : null}
                   <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-white/[0.06] bg-ink-950 p-3 font-mono text-[12px] leading-5 text-fg-2">
