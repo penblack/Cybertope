@@ -1,3 +1,5 @@
+import { BeetleHop } from '@/components/landing/BeetleHop';
+
 // The night field: a star map over a dune, with the original beetle artwork on top.
 // Dung beetles steer by the Milky Way; CyberTope's decoys are its pitfall traps.
 
@@ -25,8 +27,9 @@ const STARS = stars(140);
 
 export function BeetleScene() {
   return (
-    <div className="relative" aria-hidden="true">
+    <div className="relative">
       <svg
+        aria-hidden="true"
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMax slice"
         className="block w-full h-[160px] sm:h-[220px]"
@@ -39,14 +42,7 @@ export function BeetleScene() {
           fill="#07080d"
         />
       </svg>
-      {/* The original beetle artwork, rolling the pentagon along the dune */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/beetle-logo.png"
-        alt=""
-        className="pointer-events-none absolute bottom-[-10px] left-[12%] h-[88px] w-auto sm:h-[102px]"
-        style={{ transform: 'scaleX(-1) rotate(10deg)' }}
-      />
+      <BeetleHop />
     </div>
   );
 }
