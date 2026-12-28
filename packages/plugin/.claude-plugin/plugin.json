@@ -1,6 +1,6 @@
 {
   "name": "cybertope",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Test your AI agent and its tools against prompt injection and tool abuse, then fix what gets through, without leaving Claude Code.",
   "author": { "name": "CyberTope", "url": "https://cybertope.com" },
   "homepage": "https://cybertope.com",

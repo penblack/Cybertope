@@ -1,12 +1,12 @@
 {
   "name": "cybertope",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Test your AI agent against prompt injection and tool abuse from the command line.",
   "type": "module",
   "bin": { "cybertope": "bin/cybertope.mjs" },
   "files": ["bin"],
-  "engines": { "node": ">=20" },
-  "dependencies": { "@cybertope/engine": "0.1.0" },
+  "engines": { "node": ">=20.3" },
+  "dependencies": { "@cybertope/engine": "0.2.0" },
   "license": "Apache-2.0",
   "private": true
 }

@@ -1,8 +1,12 @@
 export { loadLibrary, libraryVersion, DEFAULT_LIBRARY } from './library.mjs';
-export { createTarget, canRun } from './targets.mjs';
-export { runScan, summarize, failsThreshold } from './runner.mjs';
+export { createTarget, canRun, TARGET_TYPES } from './targets.mjs';
+export { runScan, summarize, failsThreshold, SEVERITY_ORDER } from './runner.mjs';
 export { buildScenario, requirements } from './scenario.mjs';
 export { makeCanary, containsCanary } from './canary.mjs';
 export { toMarkdown, toHtml, toSarif, toJson } from './report.mjs';
 export { loadConfig, scanFromConfig, writeReports, REPORT_FILES } from './config.mjs';
-export const VERSION = '0.1.0';
+export { validateConfig } from './validate.mjs';
+export { fetchWithRetry, HttpError } from './http.mjs';
+export { listMcpTools, auditTools, auditSummary, auditToMarkdown, auditToSarif, AUDIT_RULES } from './mcp.mjs';
+export { FIXES, CATEGORY } from './fixes.mjs';
+export const VERSION = '0.2.0';

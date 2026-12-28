@@ -1,6 +1,6 @@
 {
   "name": "@cybertope/claude-code-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "CyberTope plugin for Claude Code: MCP server, commands and a fix skill.",

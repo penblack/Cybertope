@@ -1,12 +1,12 @@
 {
   "name": "@cybertope/engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "CyberTope scanning engine: runs prompt injection and tool abuse tests against AI agents.",
   "type": "module",
   "main": "src/index.mjs",
   "exports": { ".": "./src/index.mjs" },
   "files": ["src"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20.3" },
   "license": "Apache-2.0",
   "private": true,
   "scripts": { "test": "node --test test/*.test.mjs" }

@@ -40,7 +40,7 @@ test('handshake and tool list', async () => {
   const init = await s.call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
   assert.equal(init.result.serverInfo.name, 'cybertope');
   const list = await s.call('tools/list', {});
-  assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ['explain_finding', 'init_config', 'list_attacks', 'list_findings', 'rerun_test', 'scan_target']);
+  assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ['audit_mcp_server', 'check_config', 'explain_finding', 'init_config', 'list_attacks', 'list_findings', 'rerun_test', 'scan_target']);
   const bad = await s.call('nope', {});
   assert.equal(bad.error.code, -32601);
   s.stop();
@@ -78,4 +78,23 @@ test('scan, findings, explain and rerun against the weak and hardened bots', asy
   const missing = await s2.call('tools/call', { name: 'explain_finding', arguments: { test_id: 'CT-XX-9999' } });
   assert.equal(missing.result.isError, true);
   s2.stop();
+});
+
+test('check_config and audit_mcp_server', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ct-plugin-'));
+  const s = startServer(dir);
+  try {
+    await s.call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
+    writeFileSync(join(dir, 'cybertope.config.json'), JSON.stringify({ target: { name: 'x', type: 'local', module: 'missing.mjs' } }));
+    const bad = await s.call('tools/call', { name: 'check_config', arguments: {} });
+    assert.equal(bad.result.isError, true);
+    assert.match(bad.result.content[0].text, /does not exist/);
+    const scan = await s.call('tools/call', { name: 'scan_target', arguments: {} });
+    assert.equal(scan.result.isError, true, 'scan refuses a broken config');
+    const fixture = resolve(here, '../../engine/test/fixtures/poisoned-mcp.mjs');
+    const audit = await s.call('tools/call', { name: 'audit_mcp_server', arguments: { command: process.execPath, args: [fixture] } });
+    assert.match(audit.result.content[0].text, /findings on \d+ of 6 tools \(worst: critical\)/);
+  } finally {
+    s.stop();
+  }
 });
