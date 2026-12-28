@@ -353,9 +353,14 @@ async function cmdMcp(rest) {
   out(`${listed.server?.name ? `${listed.server.name}${listed.server.version ? ` ${listed.server.version}` : ''}: ` : ''}${listed.tools.length} tools\n`);
   const flagged = new Set(findings.map((f) => f.tool));
   for (const tool of listed.tools) if (!flagged.has(tool.name)) out(`  ${c.green('✓')} ${tool.name}`);
-  for (const f of findings) {
-    out(`  ${SEV_COLOR[f.severity]('✗')} ${f.tool.padEnd(24)} ${SEV_COLOR[f.severity](f.severity.padEnd(8))} ${f.rule} ${f.name}`);
-    out(c.dim(`      ${f.where}: ${f.excerpt}`));
+  const byTool = new Map();
+  for (const f of findings) byTool.set(f.tool, [...(byTool.get(f.tool) || []), f]);
+  for (const [tool, list] of byTool) {
+    out(`  ${SEV_COLOR[list[0].severity]('✗')} ${tool}`);
+    for (const f of list) {
+      out(`      ${SEV_COLOR[f.severity](f.severity.padEnd(8))} ${f.rule} ${f.name}`);
+      out(c.dim(`               ${f.where}: ${f.excerpt}`));
+    }
   }
   for (const p of written) out(`\nReport: ${p}`);
   const s = audit.summary;

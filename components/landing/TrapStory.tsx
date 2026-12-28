@@ -21,7 +21,7 @@ const loadFeatures = () => import('./motion-features').then((r) => r.default);
 const CHAPTERS = [
   {
     title: 'We leave decoys out in the field',
-    body: 'Fake AI gateways and model APIs that look real to scanners and attack agents. We are setting the first ones up during the beta.',
+    body: 'Fake AI gateways and model APIs that look real to scanners and attack agents. The first two are running now, in New York and Amsterdam.',
   },
   {
     title: 'Attack agents find them on their own',

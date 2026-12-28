@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -29,7 +29,7 @@ jobs:
       - name: Database access rules
         run: |
           npm i --no-save @electric-sql/pglite
-          for f in supabase/migrations/*.sql; do node supabase/tests/rls-check.mjs "$f"; done
+          node supabase/tests/rls-check.mjs supabase/migrations/*.sql
       - name: Lint
         run: npx next lint
       - name: Build

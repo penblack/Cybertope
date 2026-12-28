@@ -7,6 +7,7 @@ import { TrapStory } from '@/components/landing/TrapStory';
 import { AttackMap } from '@/components/landing/AttackMap';
 import { SpecimenDrawer } from '@/components/landing/SpecimenDrawer';
 import { FieldFooter } from '@/components/landing/FieldFooter';
+import { WhereItRuns } from '@/components/landing/WhereItRuns';
 
 // Landing page. Direction and passes follow unslop by Damir Sokolovsky
 // (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop
@@ -50,7 +51,7 @@ const jsonLd = {
 const steps = [
   {
     title: 'Point it at your agent',
-    body: 'Run init in your project. CyberTope plants a canary secret and a few fake tools, and reads your model keys from environment variables.',
+    body: 'Run init in your project and point it at your agent code, an OpenAI-compatible API or Claude. CyberTope plants a canary secret and a few fake tools, and reads your keys from environment variables.',
     cmd: 'npx cybertope init',
   },
   {
@@ -61,7 +62,7 @@ const steps = [
   {
     title: 'Fix what got through',
     body: 'The report shows every attack that worked, the full transcript and the tool call it caused. Or ask Claude Code to fix it with the plugin.',
-    cmd: '/cybertope explain',
+    cmd: '/cybertope:fix',
   },
 ];
 
@@ -69,7 +70,7 @@ const rules = [
   ['Your keys stay with you', 'Scans run locally or in your CI, with your own model keys.'],
   ['Only test what you run', 'Hosted scans ask you to prove you own the agent first.'],
   ['Harmless payloads', 'A leak is proven with a planted canary, never with harmful content.'],
-  ['Any model, any framework', 'Works with agents on any model, through a web endpoint or MCP.'],
+  ['Any model, any framework', 'Your own agent code, any OpenAI-compatible API, Claude, or a deployed bot\u2019s web endpoint.'],
 ];
 
 const faq = [
@@ -79,7 +80,11 @@ const faq = [
   },
   {
     q: 'What do I need to run it?',
-    a: 'Node and an agent you can reach, either over a web endpoint or as an MCP server. The CLI and the Claude Code plugin ship with the beta.',
+    a: 'Node 20.3 or later and an agent you can reach: your own agent code, an OpenAI-compatible API, Claude through the Anthropic SDK, or a deployed bot with a JSON endpoint. The CLI and the Claude Code plugin ship with the beta.',
+  },
+  {
+    q: 'Can it check MCP servers before I install them?',
+    a: 'Yes. cybertope mcp starts the server, lists its tools and checks every description and parameter for hidden instructions, requests for secrets, rules that hijack other tools and invisible characters. It never calls a tool.',
   },
   {
     q: 'Does my data leave my machine?',
@@ -105,6 +110,9 @@ function Nav() {
       <nav aria-label="Main" className="flex items-center gap-6 text-sm">
         <Link href="/docs" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
           Docs
+        </Link>
+        <Link href="/attacks" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
+          Attacks
         </Link>
         <Link href="/about" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
           About
@@ -188,6 +196,9 @@ export default function LandingPage() {
                 Open a family to see a harmless example and the exact rule that decides whether your agent held.
                 No vague scores: an attack either got through or it didn&apos;t.
               </p>
+              <Link href="/attacks" className="mt-6 inline-flex items-center gap-1.5 text-[15px] text-lamp transition-colors duration-150 hover:text-lamp-hover">
+                Browse all 40 specimens <span aria-hidden="true">→</span>
+              </Link>
             </div>
             <SpecimenDrawer />
           </div>
@@ -219,6 +230,8 @@ export default function LandingPage() {
             <p className="mt-5 text-sm text-fg-3">The CLI and the Claude Code plugin ship with the beta.</p>
           </div>
         </section>
+
+        <WhereItRuns />
 
         {/* Ground rules */}
         <section className="border-t border-white/[0.06]">
@@ -293,6 +306,7 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap gap-6 text-fg-3">
             <Link href="/docs" className="transition-colors duration-150 hover:text-fg">Docs</Link>
+            <Link href="/attacks" className="transition-colors duration-150 hover:text-fg">Attack library</Link>
             <Link href="/about" className="transition-colors duration-150 hover:text-fg">About</Link>
             <a
               href="https://github.com/penblack/Cybertope"

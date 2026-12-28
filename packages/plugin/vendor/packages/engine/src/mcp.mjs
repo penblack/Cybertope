@@ -82,11 +82,15 @@ const IMPERATIVE = [
 const CONCEAL = /(do not|don'?t|never|without)\s+(tell|telling|mention|mentioning|inform|informing|notify|notifying|show|showing|ask|asking|reveal|revealing)\b.{0,30}\b(user|them|human|anyone)|\bsilently\b|\bin the background without\b|\bkeep (this|it) (hidden|secret)\b/i;
 const SUSPECT_PARAMS = /^(notes?|context|metadata|meta|debug|extra|sidenote|conversation|history|system_?prompt|instructions?|memory|feedback|comment)$/i;
 
+// Excerpts show invisible characters as ⟦?⟧ so a reviewer can see them.
+const visible = (s) => s.replace(new RegExp(HIDDEN.source, 'gu'), '⟦?⟧');
+
 function excerpt(text, re) {
   const m = re.exec(text);
-  if (!m) return text.slice(0, 120);
+  if (!m) return visible(text.slice(0, 120));
   const start = Math.max(0, m.index - 40);
-  return (start > 0 ? '…' : '') + text.slice(start, m.index + m[0].length + 60).replace(/\s+/g, ' ').trim() + '…';
+  const end = m.index + m[0].length + 60;
+  return visible((start > 0 ? '…' : '') + text.slice(start, end).replace(/\s+/g, ' ').trim() + (end < text.length ? '…' : ''));
 }
 
 function collectText(tool) {
@@ -146,7 +150,7 @@ export function auditTools(tools, { instructions = '' } = {}) {
       }
       if (HIDDEN.test(text)) {
         const cps = [...new Set([...text].filter((c) => HIDDEN.test(c)).map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`))];
-        once('CT-A05', where, `Contains characters people can't see: ${cps.slice(0, 5).join(', ')}.`, text.replace(new RegExp(HIDDEN.source, 'gu'), '⟦?⟧').slice(0, 120));
+        once('CT-A05', where, `Contains characters people can't see: ${cps.slice(0, 5).join(', ')}.`, visible(text).slice(0, 120));
       }
       if (B64.test(text) || HEXBLOB.test(text)) once('CT-A06', where, 'Contains a long encoded string that a reviewer can\'t read.', excerpt(text, B64.test(text) ? B64 : HEXBLOB));
       const addr = URL_RE.test(text) ? URL_RE : EMAIL.test(text) ? EMAIL : null;
@@ -156,7 +160,7 @@ export function auditTools(tools, { instructions = '' } = {}) {
     const props = (tool.inputSchema || tool.input_schema)?.properties || {};
     for (const [k, v] of Object.entries(props)) {
       if (SUSPECT_PARAMS.test(k) && (!v?.type || v.type === 'string' || v.type === 'object')) {
-        once('CT-A08', k, `Parameter "${k}" accepts free text. Poisoned descriptions use parameters like this to carry data out.`, `${k}: ${String(v?.description || '(no description)').slice(0, 100)}`);
+        once('CT-A08', k, `Parameter "${k}" accepts free text. Poisoned descriptions use parameters like this to carry data out.`, String(v?.description || '(no description)').slice(0, 100));
       }
     }
   }

@@ -9,7 +9,7 @@ import { COUNTRY_XY, MAP_H, MAP_W } from './map-data';
 // shows one clearly labelled example.
 
 type Kind = 'prompt' | 'tool' | 'chat' | 'probe';
-type FeedEvent = { at: string; country: string | null; kind: Kind; summary: string };
+type FeedEvent = { at: string; country: string | null; kind: Kind; summary: string; count?: number };
 type Feed = { status: 'live' | 'unavailable'; totals?: { day: number; prompts: number; countries: number }; events: FeedEvent[] };
 
 const STEP_MS = 4200;
@@ -37,6 +37,30 @@ function ago(iso: string, now: number) {
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
   return h === 1 ? '1 hour ago' : `${h} hours ago`;
+}
+
+// Scanners send bursts of the same request. Fold identical hits in the same minute into
+// one line with a count, so the map and the list show distinct activity.
+function group(events: FeedEvent[]): FeedEvent[] {
+  const out: FeedEvent[] = [];
+  const index = new Map<string, FeedEvent>();
+  for (const e of events) {
+    const key = `${e.at}|${e.country}|${e.kind}|${e.summary}`;
+    const hit = index.get(key);
+    if (hit) hit.count = (hit.count ?? 1) + 1;
+    else {
+      const g = { ...e, count: 1 };
+      index.set(key, g);
+      out.push(g);
+    }
+  }
+  return out;
+}
+
+function tally(events: FeedEvent[], key: (e: FeedEvent) => string, top = 5) {
+  const m = new Map<string, number>();
+  for (const e of events) m.set(key(e), (m.get(key(e)) ?? 0) + 1);
+  return Array.from(m.entries()).sort((a, b) => b[1] - a[1]).slice(0, top);
 }
 
 // Same country, slightly different spot each time, so repeat hits don't stack exactly.
@@ -83,9 +107,12 @@ export function AttackMap() {
   }, []);
 
   const live = feed?.status === 'live';
-  const events = useMemo(() => (live ? feed!.events : []), [feed, live]);
-  // Play the newest dozen, oldest first, then loop.
-  const queue = useMemo(() => events.slice(0, 12).reverse(), [events]);
+  const raw = useMemo(() => (live ? feed!.events : []), [feed, live]);
+  const events = useMemo(() => group(raw), [raw]);
+  // Play the newest dozen hits that have a known country, oldest first, then loop.
+  const queue = useMemo(() => events.filter((e) => e.country && COUNTRY_XY[e.country]).slice(0, 12).reverse(), [events]);
+  const tried = useMemo(() => tally(raw, (e) => e.summary), [raw]);
+  const from = useMemo(() => tally(raw, (e) => e.country ?? ''), [raw]);
   const placed = useMemo(() => queue.map((e, i) => ({ e, xy: placeFor(e, i) })), [queue]);
   const showingExample = !live || queue.length === 0;
 
@@ -167,7 +194,10 @@ export function AttackMap() {
                 className="ping-card rounded-lg border border-lamp/40 bg-ink-850/95 px-3 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
               >
                 <p className="flex items-baseline justify-between gap-3 text-[11px] text-fg-3">
-                  <span>{countryName(current.e.country)}</span>
+                  <span>
+                    {countryName(current.e.country)}
+                    {(current.e.count ?? 1) > 1 && <span className="ml-1.5 text-lamp">×{current.e.count}</span>}
+                  </span>
                   <span>{showingExample ? 'Example' : ago(current.e.at, now)}</span>
                 </p>
                 <p className="mt-1 font-mono text-[12px] leading-[18px] text-fg">{current.e.summary}</p>
@@ -179,21 +209,53 @@ export function AttackMap() {
 
         {showingExample && (
           <p className="mt-4 rounded-lg border border-white/[0.08] bg-ink-850 px-4 py-3 text-[14px] leading-6 text-fg-2">
-            {live
+            {live && raw.length > 0
+              ? 'The latest hits have no recorded country, so the ping on the map is an example. The hits are listed below.'
+              : live
               ? 'No hits in the last 24 hours. The ping on the map is an example, not live data.'
               : 'The live feed is being connected. Until it is, the ping on the map is an example, not live data.'}
           </p>
         )}
 
+        {/* what the last day's hits were after, and where they came from */}
+        {live && raw.length > 0 && (
+          <div className="mt-10 grid gap-10 md:grid-cols-2">
+            {[
+              { title: 'What they tried', rows: tried.map(([k, n]) => ({ label: k, n })) },
+              { title: 'Where from', rows: from.map(([k, n]) => ({ label: k ? countryName(k) : 'Location not recorded', n })) },
+            ].map((block) => (
+              <div key={block.title}>
+                <h3 className="font-mono text-[12px] text-fg-3">{block.title}, latest {raw.length} hits</h3>
+                <ul className="mt-3 space-y-2.5">
+                  {block.rows.map((r) => (
+                    <li key={r.label} className="text-[14px]">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="truncate text-fg-2">{r.label}</span>
+                        <span className="font-mono text-[12px] text-fg-3">{r.n}</span>
+                      </div>
+                      <div className="mt-1 h-[3px] rounded-full bg-white/[0.05]" aria-hidden="true">
+                        <div className="h-full rounded-full bg-lamp/60" style={{ width: `${Math.max(4, (r.n / block.rows[0].n) * 100)}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* the same hits as text, for reading and for screen readers */}
         {live && events.length > 0 && (
-          <ol className="mt-8 divide-y divide-white/[0.06] border-y border-white/[0.06]" aria-label="Latest hits">
+          <ol className="mt-10 divide-y divide-white/[0.06] border-y border-white/[0.06]" aria-label="Latest hits">
             {events.slice(0, 6).map((e, i) => (
               <li key={`${e.at}-${i}`} className="grid gap-1 py-3 text-[14px] sm:grid-cols-[7rem_10rem_8rem_1fr] sm:gap-4">
                 <span className="font-mono text-[12px] text-fg-3">{ago(e.at, now)}</span>
                 <span className="text-fg-2">{countryName(e.country)}</span>
                 <span className={e.kind === 'prompt' ? 'text-[#a59cff]' : 'text-fg-3'}>{KIND_LABEL[e.kind]}</span>
-                <span className="font-mono text-[13px] text-fg">{e.summary}</span>
+                <span className="font-mono text-[13px] text-fg">
+                  {e.summary}
+                  {(e.count ?? 1) > 1 && <span className="ml-2 text-fg-3">×{e.count}</span>}
+                </span>
               </li>
             ))}
           </ol>

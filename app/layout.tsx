@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Newsreader } from "next/font/google";
 import "./globals.css";
@@ -24,6 +24,11 @@ const newsreader = Newsreader({
   axes: ["opsz"],
   adjustFontFallback: false,
 });
+
+export const viewport: Viewport = {
+  themeColor: "#0e0d0b",
+  colorScheme: "dark",
+};
 
 // Site-wide defaults. Each public page sets its own title, description and canonical URL
 // (see lib/seo.ts); private pages opt out of indexing.

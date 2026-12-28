@@ -1,5 +1,6 @@
 // Loads a migration into an in-memory Postgres (PGlite) with stand-ins for Supabase auth,
-// then checks the access rules. Run: npm i --no-save @electric-sql/pglite && node supabase/tests/rls-check.mjs supabase/migrations/<file>.sql
+// then checks the access rules. Migrations are applied in the order given, as Supabase does.
+// Run: npm i --no-save @electric-sql/pglite && node supabase/tests/rls-check.mjs supabase/migrations/*.sql
 import { PGlite } from '@electric-sql/pglite';
 import { citext } from '@electric-sql/pglite/contrib/citext';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -8,13 +9,18 @@ const db = new PGlite({ extensions: { citext, pgcrypto } });
 // Stubs for what Supabase provides
 await db.exec(`
 create schema auth;
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
+set search_path = public, extensions;
 create table auth.users (id uuid primary key, email text);
 create role anon; create role authenticated; create role service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated;
 create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 `);
-await db.exec(readFileSync(process.argv[2], 'utf8'));
+const files = process.argv.slice(2).sort();
+if (!files.length) throw new Error('Pass the migration files to check.');
+for (const f of files) await db.exec(readFileSync(f, 'utf8'));
 // Exercise: two users, project, scan, finding, report; check RLS and shared report
 await db.exec(`
 insert into auth.users values ('11111111-1111-1111-1111-111111111111','a@example.com'),('22222222-2222-2222-2222-222222222222','b@example.com');
@@ -31,7 +37,10 @@ console.log('waitlist dedupe (case-insensitive):', dup.rows.length === 0);
 await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false);`);
 console.log('owner sees scans:', (await q('select count(*)::int n from scans'))[0].n);
 console.log('owner sees findings:', (await q('select count(*)::int n from findings'))[0].n);
-console.log('owner sees waitlist:', (await q('select count(*)::int n from waitlist'))[0].n);
+let waitlistHidden = false;
+try { waitlistHidden = (await q('select count(*)::int n from waitlist'))[0].n === 0; } catch { waitlistHidden = true; }
+console.log('signed-in users cannot read the waitlist:', waitlistHidden);
+if (!waitlistHidden) process.exitCode = 1;
 await db.exec(`select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);`);
 console.log('other user sees scans:', (await q('select count(*)::int n from scans'))[0].n);
 let blocked = false; try { await db.exec(`insert into projects (owner_id,name) values ('11111111-1111-1111-1111-111111111111','steal')`);} catch { blocked = true; }
@@ -47,3 +56,8 @@ console.log('owner cannot read stored credentials:', credBlocked);
 await db.exec(`insert into targets (project_id,name,kind,endpoint_url) values ('aaaaaaaa-0000-0000-0000-000000000001','bot','http-json','https://x.example.com')`);
 console.log('owner can add a target and list it:', (await q('select name from targets')).length===1);
 console.log('anon cannot read token hashes:', tokBlocked);
+// Fail the CI step, not just print, when an access rule is broken.
+if (!blocked || !credBlocked || !tokBlocked || JSON.stringify(shared).includes('aaaaaaaa')) {
+  console.error('An access rule check failed.');
+  process.exitCode = 1;
+}
