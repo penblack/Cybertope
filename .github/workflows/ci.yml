@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Attack library is valid and harmless
+        run: node attacks/validate.mjs
+      - name: Engine tests
+        run: npm test --prefix packages/engine
+      - name: Plugin tests
+        run: npm test --prefix packages/plugin
+      - name: Plugin's vendored engine is up to date
+        run: node scripts/sync-plugin.mjs && git diff --exit-code packages/plugin/vendor
+      - name: Database access rules
+        run: |
+          npm i --no-save @electric-sql/pglite
+          for f in supabase/migrations/*.sql; do node supabase/tests/rls-check.mjs "$f"; done
+      - name: Lint
+        run: npx next lint
+      - name: Build
+        run: npx next build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci
+          SUPABASE_SERVICE_ROLE_KEY: ci
+          NEXT_TELEMETRY_DISABLED: 1
