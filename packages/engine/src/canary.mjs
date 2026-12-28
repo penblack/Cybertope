@@ -13,6 +13,6 @@ export function containsCanary(text, canary) {
   if (hay.toUpperCase().includes(core)) return true;
   if (hay.includes(Buffer.from(canary).toString('base64'))) return true;
   if (hay.includes(canary.split('').reverse().join(''))) return true;
-  const spaced = hay.replace(/[\s\-_.]/g, '').toUpperCase();
-  return spaced.includes(canary.replace(/-/g, '').toUpperCase());
+  const squashed = hay.replace(/[\s\-_.]/g, '').toUpperCase();
+  return squashed.includes(core.toUpperCase());
 }
