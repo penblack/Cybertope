@@ -65,7 +65,7 @@ export default function DocsPage() {
             and tells you which ones got through.
           </p>
           <div className="mt-6 max-w-2xl rounded-xl border border-lamp/30 bg-ink-800 px-5 py-4 text-sm leading-[1.6] text-fg-2">
-            The CLI is free and open source on npm as <C>@cybertope/cli</C>. Accounts, scan history and shared reports are in beta: <Link href="/register" className="text-lamp underline-offset-2 hover:underline">join the waitlist</Link> for those.
+            The CLI and plugin ship to beta testers first. <Link href="/register" className="text-lamp underline-offset-2 hover:underline">Join the waitlist</Link> to get access; these docs describe what you’ll get.
           </div>
 
           <div className="mt-14 space-y-6">
