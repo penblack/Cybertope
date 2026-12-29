@@ -38,6 +38,16 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF#refs/tags/v}" = "$v_engine"; fi
           echo "VERSION=$v_engine" >> "$GITHUB_ENV"
 
+      - name: npm token is available
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The NPM_TOKEN secret is empty for this workflow. Save it under Settings > Secrets and variables > Actions > Repository secrets, named exactly NPM_TOKEN."
+            exit 1
+          fi
+          npm whoami
+
       - name: Attack library is valid and harmless
         run: node attacks/validate.mjs
       - name: Engine tests
