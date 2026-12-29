@@ -1,12 +1,47 @@
 {
-  "name": "cybertope",
+  "name": "@cybertope/cli",
   "version": "0.2.0",
   "description": "Test your AI agent against prompt injection and tool abuse from the command line.",
   "type": "module",
-  "bin": { "cybertope": "bin/cybertope.mjs" },
-  "files": ["bin"],
-  "engines": { "node": ">=20.3" },
-  "dependencies": { "@cybertope/engine": "0.2.0" },
+  "bin": {
+    "cybertope": "bin/cybertope.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.3"
+  },
+  "dependencies": {
+    "@cybertope/engine": "0.2.0"
+  },
   "license": "Apache-2.0",
-  "private": true
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/penblack/Cybertope.git",
+    "directory": "packages/cli"
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/pack-prep.mjs cli",
+    "postpack": "node ../../scripts/pack-prep.mjs cli --clean"
+  },
+  "author": "CyberTope (https://cybertope.com)",
+  "homepage": "https://cybertope.com/docs",
+  "bugs": {
+    "url": "https://github.com/penblack/Cybertope/issues"
+  },
+  "keywords": [
+    "ai-security",
+    "prompt-injection",
+    "llm",
+    "agents",
+    "mcp",
+    "red-team",
+    "security-testing"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

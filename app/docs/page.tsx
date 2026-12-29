@@ -65,16 +65,18 @@ export default function DocsPage() {
             and tells you which ones got through.
           </p>
           <div className="mt-6 max-w-2xl rounded-xl border border-lamp/30 bg-ink-800 px-5 py-4 text-sm leading-[1.6] text-fg-2">
-            The CLI and plugin ship to beta testers first. <Link href="/register" className="text-lamp underline-offset-2 hover:underline">Join the waitlist</Link> to get access; these docs describe what you’ll get.
+            The CLI is free and open source on npm as <C>@cybertope/cli</C>. Accounts, scan history and shared reports are in beta: <Link href="/register" className="text-lamp underline-offset-2 hover:underline">join the waitlist</Link> for those.
           </div>
 
           <div className="mt-14 space-y-6">
             <H2 id="quick-start">Quick start</H2>
             <P>You need Node 20.3 or newer and an agent you can reach: your own code, an OpenAI-compatible endpoint, Claude through the Anthropic SDK, or a deployed bot with a JSON API.</P>
-            <Code>{`npx cybertope init --type local   # writes cybertope.config.json
+            <Code>{`npm i -D @cybertope/cli           # adds the cybertope command to your project
+npx cybertope init --type local   # writes cybertope.config.json
 npx cybertope doctor              # checks the config, runs nothing
 npx cybertope scan                # runs the library, writes the report
 npx cybertope list                # shows every attack`}</Code>
+            <P>You can also skip the install: <C>npx cybertope</C> fetches the same CLI, because the <C>cybertope</C> package on npm is a short name for <C>@cybertope/cli</C>.</P>
             <P>The scan prints a line per attack and writes <C>cybertope-report.md</C> and <C>cybertope-report.html</C> in the current folder.</P>
 
             <H2 id="targets">Targets</H2>
@@ -167,7 +169,7 @@ Ready to scan.`}</Code>
             <H2 id="ci">Run it in CI</H2>
             <P>Add a step after your tests. SARIF output shows findings in GitHub’s code scanning tab.</P>
             <Code>{`- name: CyberTope
-  run: npx cybertope scan --format md,sarif --fail-on high
+  run: npx @cybertope/cli scan --format md,sarif --fail-on high
   env:
     OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
 - uses: github/codeql-action/upload-sarif@v3

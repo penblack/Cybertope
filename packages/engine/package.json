@@ -4,10 +4,44 @@
   "description": "CyberTope scanning engine: runs prompt injection and tool abuse tests against AI agents.",
   "type": "module",
   "main": "src/index.mjs",
-  "exports": { ".": "./src/index.mjs" },
-  "files": ["src"],
-  "engines": { "node": ">=20.3" },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "library",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.3"
+  },
   "license": "Apache-2.0",
-  "private": true,
-  "scripts": { "test": "node --test test/*.test.mjs" }
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node ../../scripts/pack-prep.mjs engine",
+    "postpack": "node ../../scripts/pack-prep.mjs engine --clean"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/penblack/Cybertope.git",
+    "directory": "packages/engine"
+  },
+  "author": "CyberTope (https://cybertope.com)",
+  "homepage": "https://cybertope.com/docs",
+  "bugs": {
+    "url": "https://github.com/penblack/Cybertope/issues"
+  },
+  "keywords": [
+    "ai-security",
+    "prompt-injection",
+    "llm",
+    "agents",
+    "mcp",
+    "red-team",
+    "security-testing"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

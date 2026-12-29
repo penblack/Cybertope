@@ -1,0 +1,71 @@
+name: Publish to npm
+# Push a tag vX.Y.Z (matching the versions in packages/*/package.json) to publish
+# @cybertope/engine, @cybertope/cli and the short name `cybertope`. Versions that are
+# already on npm are skipped, so a re-run is safe. Can also be started by hand.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Versions agree
+        run: |
+          set -euo pipefail
+          v_engine=$(node -p "require('./packages/engine/package.json').version")
+          v_cli=$(node -p "require('./packages/cli/package.json').version")
+          v_alias=$(node -p "require('./packages/alias/package.json').version")
+          v_src=$(node -e "import('./packages/engine/src/index.mjs').then(m => console.log(m.VERSION))")
+          echo "engine=$v_engine cli=$v_cli alias=$v_alias src=$v_src"
+          test "$v_engine" = "$v_cli" && test "$v_cli" = "$v_alias" && test "$v_alias" = "$v_src"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF#refs/tags/v}" = "$v_engine"; fi
+          echo "VERSION=$v_engine" >> "$GITHUB_ENV"
+
+      - name: Attack library is valid and harmless
+        run: node attacks/validate.mjs
+      - name: Engine tests
+        run: npm test --prefix packages/engine
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for dir in engine cli alias; do
+            name=$(node -p "require('./packages/$dir/package.json').name")
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "$name@$VERSION is already on npm, skipping"
+              continue
+            fi
+            echo "Publishing $name@$VERSION"
+            (cd "packages/$dir" && npm publish --provenance --access public)
+          done
+
+      - name: The CLI runs from the public registry
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          for i in 1 2 3 4 5 6; do
+            if npx -y "@cybertope/cli@$VERSION" --help > help.txt 2>&1; then break; fi
+            echo "Not available yet, waiting"; sleep 20
+          done
+          head -3 help.txt
+          grep -q "CyberTope $VERSION" help.txt
+          npx -y "cybertope@$VERSION" list | tail -1

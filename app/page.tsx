@@ -95,8 +95,8 @@ const faq = [
     a: 'No. Local scans are for your own projects, and hosted scans check that you control the agent before they start.',
   },
   {
-    q: 'When do invites go out?',
-    a: 'In small groups, starting with teams building agents that call tools. Join the waitlist and we’ll email you when your spot opens.',
+    q: 'When can I start?',
+    a: 'Now. The command line tool is free and open source on npm: run npx cybertope init in your project. Accounts, scan history and shared reports open in small groups, starting with teams building agents that call tools. Join the waitlist for those.',
   },
 ];
 
@@ -171,7 +171,9 @@ export default function LandingPage() {
                 See how it works
               </a>
             </div>
-            <p className="mt-5 text-sm text-fg-3">The beta is free. We&apos;ll email you when your spot opens.</p>
+            <p className="mt-5 text-sm text-fg-3">
+              The CLI is free on npm now: <code className="font-mono text-fg-2">npx cybertope init</code>. Accounts and shared reports open to the beta in small groups.
+            </p>
           </div>
           <div>
             <AttackLab />

@@ -1,0 +1,21 @@
+{
+  "name": "cybertope",
+  "version": "0.2.0",
+  "description": "Short name for @cybertope/cli: test your AI agent against prompt injection and tool abuse.",
+  "type": "module",
+  "bin": { "cybertope": "bin/cybertope.mjs" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.3" },
+  "dependencies": { "@cybertope/cli": "0.2.0" },
+  "license": "Apache-2.0",
+  "author": "CyberTope (https://cybertope.com)",
+  "homepage": "https://cybertope.com/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/penblack/Cybertope.git", "directory": "packages/alias" },
+  "bugs": { "url": "https://github.com/penblack/Cybertope/issues" },
+  "keywords": ["ai-security", "prompt-injection", "llm", "agents", "mcp", "red-team", "security-testing"],
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "prepack": "node ../../scripts/pack-prep.mjs alias",
+    "postpack": "node ../../scripts/pack-prep.mjs alias --clean"
+  }
+}

@@ -42,4 +42,6 @@ characters · CT-A06 encoded blobs · CT-A07 addresses in descriptions · CT-A08
 parameters such as `notes` · CT-A09 very long descriptions · CT-A10 look-alike tool names.
 Findings are patterns, not proof.
 
-Not published yet: the npm package names wait on the npm account.
+Published on npm as `@cybertope/cli` (the command), `@cybertope/engine`, and `cybertope` (a short name
+that runs `@cybertope/cli`). To release: bump the version in all three `package.json` files and
+`VERSION` in `engine/src/index.mjs`, then push a tag `vX.Y.Z`; the Publish workflow does the rest.

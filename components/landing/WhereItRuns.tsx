@@ -35,7 +35,7 @@ const TABS: { id: string; label: string; title: string; body: string; lines: Lin
     lines: [
       { t: '# .github/workflows/agent-security.yml', k: 'dim' },
       { t: '- name: CyberTope', k: 'cmd' },
-      { t: '  run: npx cybertope scan --format md,sarif --fail-on high' },
+      { t: '  run: npx @cybertope/cli scan --format md,sarif --fail-on high' },
       { t: '  env:' },
       { t: '    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}' },
       { t: '- uses: github/codeql-action/upload-sarif@v3', k: 'cmd' },

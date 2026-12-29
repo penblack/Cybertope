@@ -4,7 +4,10 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_LIBRARY = resolve(here, '../../../attacks/library');
+// The published package ships the library next to src/; the repo and the plugin's
+// vendored copy keep it at attacks/library.
+const CANDIDATES = [resolve(here, '../library'), resolve(here, '../../../attacks/library')];
+export const DEFAULT_LIBRARY = CANDIDATES.find((d) => existsSync(d)) || CANDIDATES[1];
 
 export function loadLibrary(dir = DEFAULT_LIBRARY, { categories, ids } = {}) {
   if (!existsSync(dir)) throw new Error(`Attack library not found at ${dir}`);
