@@ -40,14 +40,14 @@ jobs:
 
       - name: npm token is available
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          SAVED_AS_VARIABLE: ${{ vars.NPM_TOKEN != '' }}
+          NODE_AUTH_TOKEN: ${{ secrets.CYBERTOPE_NPM_ACCESS_TOKEN || secrets.NPM_TOKEN }}
+          SAVED_AS_VARIABLE: ${{ vars.CYBERTOPE_NPM_ACCESS_TOKEN != '' || vars.NPM_TOKEN != '' }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
             if [ "$SAVED_AS_VARIABLE" = "true" ]; then
-              echo "::error::NPM_TOKEN is saved as an Actions variable, which is not secret. Delete it from the Variables tab and save it on the Secrets tab instead (Repository secrets)."
+              echo "::error::The npm token is saved as an Actions variable, which is not secret. Delete it from the Variables tab and save it on the Secrets tab instead (Repository secrets)."
             else
-              echo "::error::The NPM_TOKEN secret is empty for this workflow. Save it under Settings > Secrets and variables > Actions > Secrets tab > Repository secrets, named exactly NPM_TOKEN (not an Environment, Dependabot or Codespaces secret)."
+              echo "::error::The CYBERTOPE_NPM_ACCESS_TOKEN secret is empty for this workflow. Save it under Settings > Secrets and variables > Actions > Secrets tab > Repository secrets, named exactly CYBERTOPE_NPM_ACCESS_TOKEN (not an Environment, Dependabot or Codespaces secret)."
             fi
             exit 1
           fi
@@ -60,7 +60,7 @@ jobs:
 
       - name: Publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.CYBERTOPE_NPM_ACCESS_TOKEN || secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
           for dir in engine cli alias; do
