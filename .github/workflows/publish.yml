@@ -77,9 +77,9 @@ jobs:
         run: |
           set -euo pipefail
           cd "$(mktemp -d)"
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 1 24); do
             if npx -y "@cybertope/cli@$VERSION" --help > help.txt 2>&1; then break; fi
-            echo "Not available yet, waiting"; sleep 20
+            echo "Not available yet, waiting (npm can take a few minutes to list a new package)"; sleep 20
           done
           head -3 help.txt
           grep -q "CyberTope $VERSION" help.txt
