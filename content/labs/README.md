@@ -27,6 +27,10 @@ draft: true
 - The GitHub repository is public, so anything committed here, drafts included, can be
   read there. Keep an article out of the repository until it has been approved.
 
+Copy `_template.md` to start. Each article follows the same order: what happened, how it
+worked, how you could stop it, where CyberTope fits, limits and what's next. When an attack
+gets through or gets far on a decoy, that is the story.
+
 The body supports headings (`##`, `###`), paragraphs, **bold**, *italic*, `code`,
 [links](https://example.com), lists, `>` quotes, code blocks, `---` rules and simple
 pipe tables. Raw HTML is shown as text, never run.
