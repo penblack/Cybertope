@@ -1,22 +1,24 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { allArticles, formatDate } from '@/lib/labs';
 import { LABS_NAME, labsHref } from '@/lib/labs-config';
 import { LabsMasthead } from '@/components/labs/LabsMasthead';
 
+const LABS_TITLE = 'CyberTope Research Labs: threat research from our decoy network';
+const LABS_DESCRIPTION =
+  'Findings from CyberTope’s decoy network: how scanners, attackers and AI attack agents probe fake AI services, written up from our own data.';
+
+// No image set here, so the Labs preview card in opengraph-image.tsx is used.
 export const metadata: Metadata = {
-  ...pageMetadata({
-    title: 'CyberTope Research Labs: threat research from our decoy network',
-    description:
-      'Findings from CyberTope’s decoy network: how scanners, attackers and AI attack agents probe fake AI services, written up from our own data.',
-    path: labsHref(),
-  }),
+  title: LABS_TITLE,
+  description: LABS_DESCRIPTION,
   alternates: {
     canonical: labsHref(),
     types: { 'application/rss+xml': [{ url: `${labsHref()}/feed.xml`, title: LABS_NAME }] },
   },
+  openGraph: { type: 'website', siteName: 'CyberTope', locale: 'en_US', url: labsHref(), title: LABS_TITLE, description: LABS_DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: LABS_TITLE, description: LABS_DESCRIPTION },
 };
 
 export default function ResearchPage() {
