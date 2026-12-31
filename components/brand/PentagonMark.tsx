@@ -18,6 +18,21 @@ const INNER = [
 
 const p = (pts: number[][]) => pts.map(([x, y]) => `${x},${y}`).join(' ');
 
+// The mark's ten facets in its 32x32 box, for marks that place it inside another shape.
+export function pentagonFacets(light = '#c9a47e', dark = '#9a6f45', darkOpacity = 1) {
+  return OUTER.map((o, k) => {
+    const o2 = OUTER[(k + 1) % 5];
+    const i1 = INNER[k];
+    const i2 = INNER[(k + 1) % 5];
+    return (
+      <g key={k}>
+        <polygon points={p([o, o2, i1])} fill={light} />
+        <polygon points={p([i1, o2, i2])} fill={dark} opacity={darkOpacity} />
+      </g>
+    );
+  });
+}
+
 export function PentagonMark({
   size = 24,
   className = '',

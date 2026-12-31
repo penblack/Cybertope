@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PentagonMark } from '@/components/brand/PentagonMark';
+import { LabsMark } from '@/components/brand/LabsMark';
 import { labsHref } from '@/lib/labs-config';
 
 // The Labs masthead sits under the main site header, so Research Labs reads as its own
@@ -9,9 +9,7 @@ export function LabsMasthead() {
     <div className="border-y border-lamp/20 bg-[linear-gradient(90deg,rgba(201,164,126,0.07),transparent_60%)]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
         <Link href={labsHref()} className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-lamp/70">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-lamp/40 bg-ink-950">
-            <PentagonMark size={18} />
-          </span>
+          <LabsMark size={30} />
           <span className="flex items-baseline gap-2">
             <span className="font-serif text-[20px] font-medium leading-none text-fg">Research Labs</span>
             <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-lamp-ink sm:inline">by CyberTope</span>

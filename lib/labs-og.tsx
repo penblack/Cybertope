@@ -1,5 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { LABS_NAME } from '@/lib/labs-config';
+import { FLASK_PATH, PENTAGON_IN_FLASK } from '@/components/brand/LabsMark';
+import { pentagonFacets } from '@/components/brand/PentagonMark';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -21,9 +23,9 @@ export function labsCard(title: string, meta = '') {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 30, color: '#c9a47e' }}>
-          <svg width="48" height="48" viewBox="0 0 32 32">
-            <polygon points="16,2.3 29.79,12.32 24.52,28.53 7.48,28.53 2.21,12.32" fill="#c9a47e" />
-            <polygon points="16,9.3 23.13,14.48 20.41,22.87 11.59,22.87 8.87,14.48" fill="#9a6f45" />
+          <svg width="64" height="64" viewBox="0 0 32 32">
+            <path d={FLASK_PATH} fill="none" stroke="#c9a47e" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+            <g transform={PENTAGON_IN_FLASK}>{pentagonFacets()}</g>
           </svg>
           <span>{LABS_NAME}</span>
         </div>
