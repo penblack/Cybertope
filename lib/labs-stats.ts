@@ -113,7 +113,7 @@ export function cleanStats(raw: unknown): AttackStats | null {
     row[String(e.type)] = (row[String(e.type)] ?? 0) + num(e.requests);
     dayMap.set(day, row);
   }
-  const days = [...dayMap.entries()]
+  const days = Array.from(dayMap.entries())
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .slice(-7)
     .map(([day, row]) => {
