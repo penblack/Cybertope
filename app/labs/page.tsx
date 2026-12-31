@@ -43,7 +43,12 @@ export default function ResearchPage() {
           comes from our own decoys.
         </p>
 
-        <section aria-label="Explore Research Labs" className="mt-12 grid gap-4 sm:grid-cols-3">
+        <section aria-label="Explore Research Labs" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link href={labsHref('dashboard')} className="group rounded-2xl border border-lamp/25 bg-[linear-gradient(120deg,rgba(201,164,126,0.08),transparent_70%)] px-6 py-6 transition-colors duration-150 hover:border-lamp/45">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-lamp-ink">Live dashboard</p>
+            <p className="mt-3 font-serif text-[22px] leading-[1.25] group-hover:text-lamp-hover">What our decoys catch, by attack type</p>
+            <p className="mt-3 font-mono text-[12px] text-fg-3">Share of requests per type · updates every 5 min</p>
+          </Link>
           <Link href={labsHref('field-guide')} className="group rounded-2xl border border-white/[0.08] bg-ink-850 px-6 py-6 transition-colors duration-150 hover:border-lamp/30">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-lamp-ink">Field guide</p>
             <p className="mt-3 font-serif text-[22px] leading-[1.25] group-hover:text-lamp-hover">Every behavior we catch, with how to spot and stop it</p>

@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/attacks`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
     { url: labsUrl(), lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: labsUrl('dashboard'), lastModified, changeFrequency: 'daily', priority: 0.7 },
     { url: labsUrl('field-guide'), lastModified, changeFrequency: 'weekly', priority: 0.7 },
     ...BEHAVIORS.map((b) => ({ url: labsUrl(`field-guide/${b.id}`), lastModified, changeFrequency: 'monthly' as const, priority: 0.6 })),
     { url: labsUrl('methodology'), lastModified, changeFrequency: 'monthly', priority: 0.5 },
