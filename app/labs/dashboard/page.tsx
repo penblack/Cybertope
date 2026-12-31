@@ -185,7 +185,7 @@ function Dashboard({ stats }: { stats: AttackStats }) {
           looking for AI tool servers or trying prompt injection, came from {n(aiSessions)}{' '}
           {aiSessions === 1 ? 'session' : 'sessions'} so far.
           {ai.find((t) => t.id === 'prompt_injection')?.requests === 0 &&
-            ' None of them has tried prompt injection on the decoys yet; when one does, it shows here.'}
+            ' Nobody has tried prompt injection on the decoys yet; the first attempt will show here.'}
         </p>
       </section>
 
