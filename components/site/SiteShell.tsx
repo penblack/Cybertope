@@ -4,7 +4,7 @@ import { PentagonMark } from '@/components/brand/PentagonMark';
 // Header and footer for the pages around the landing page (docs, about, sign-in, errors),
 // matching the landing page's nav and type.
 
-export function SiteHeader({ current }: { current?: 'docs' | 'attacks' | 'about' | 'login' }) {
+export function SiteHeader({ current }: { current?: 'docs' | 'attacks' | 'research' | 'about' | 'login' }) {
   const link = (href: string, label: string, key: string, hideOnPhone = true) => (
     <Link
       href={href}
@@ -30,6 +30,7 @@ export function SiteHeader({ current }: { current?: 'docs' | 'attacks' | 'about'
       <nav aria-label="Main" className="flex items-center gap-6 text-sm">
         {link('/docs', 'Docs', 'docs')}
         {link('/attacks', 'Attacks', 'attacks')}
+        {link('/research', 'Research', 'research')}
         {link('/about', 'About', 'about')}
         {link('/login', 'Sign in', 'login', false)}
         <Link
@@ -55,6 +56,7 @@ export function SiteFooter() {
         <div className="flex flex-wrap gap-6 text-fg-3">
           <Link href="/docs" className="transition-colors duration-150 hover:text-fg">Docs</Link>
           <Link href="/attacks" className="transition-colors duration-150 hover:text-fg">Attack library</Link>
+          <Link href="/research" className="transition-colors duration-150 hover:text-fg">Research Lab</Link>
           <Link href="/about" className="transition-colors duration-150 hover:text-fg">About</Link>
           <a href="https://github.com/penblack/Cybertope" className="transition-colors duration-150 hover:text-fg" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
