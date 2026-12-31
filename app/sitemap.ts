@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/about`, lastModified, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/attacks`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
     { url: labsUrl(), lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: labsUrl('dashboard'), lastModified, changeFrequency: 'daily', priority: 0.7 },
     ...allArticles()
       .filter((a) => !a.draft)
       .map((a) => ({

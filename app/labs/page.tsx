@@ -41,6 +41,18 @@ export default function ResearchPage() {
           comes from our own decoys.
         </p>
 
+        <Link
+          href={labsHref('dashboard')}
+          className="group mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-lamp/25 bg-[linear-gradient(120deg,rgba(201,164,126,0.08),transparent_70%)] px-6 py-5 transition-colors duration-150 hover:border-lamp/45 sm:px-8"
+        >
+          <span>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-lamp-ink">Live dashboard</span>
+            <span className="mt-1 block font-serif text-[24px] font-medium leading-[1.25] text-fg">What our decoys catch, by attack type</span>
+            <span className="mt-1 block text-[15px] leading-[1.6] text-fg-2">The share of requests that hunt for secrets, exploit routers, look for AI tool servers and more.</span>
+          </span>
+          <span className="font-mono text-[13px] text-fg-3 transition-colors duration-150 group-hover:text-fg">Open the dashboard →</span>
+        </Link>
+
         <section aria-labelledby="h-articles" className="mt-14">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/[0.08] pb-4">
             <h2 id="h-articles" className="font-serif text-[30px] font-medium leading-[1.2]">
