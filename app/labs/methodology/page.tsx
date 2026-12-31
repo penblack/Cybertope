@@ -45,7 +45,7 @@ export default function MethodologyPage() {
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
-          <article className="labs-prose max-w-3xl">
+          <article className="labs-prose max-w-3xl [&>h2:first-child]:mt-0">
             <h2 id="decoys">What the decoys are</h2>
             <p>
               Our decoys are small servers on the open internet that look like AI services: a web front page, a chat that

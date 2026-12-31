@@ -65,7 +65,7 @@ export default function BehaviorPage({ params }: { params: { id: string } }) {
         </header>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="labs-prose max-w-3xl">
+          <div className="labs-prose max-w-3xl [&>h2:first-child]:mt-0">
             <h2 id="why">Why it matters</h2>
             <p>{b.why}</p>
             <h2 id="spot">How to spot it</h2>

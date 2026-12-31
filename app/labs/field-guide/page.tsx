@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { LabsMasthead } from '@/components/labs/LabsMasthead';
-import { RiskPill, StatusPill, fmtDay } from '@/components/labs/FieldGuideBits';
+import { RiskPill, fmtDay } from '@/components/labs/FieldGuideBits';
 import { BEHAVIORS, FIELD_GUIDE_UPDATED, type Behavior } from '@/lib/labs-field-guide';
 import { labsHref } from '@/lib/labs-config';
 
@@ -79,21 +79,19 @@ export default function FieldGuidePage() {
         </p>
 
         <section aria-labelledby="h-seen" className="mt-14">
-          <div className="flex items-center gap-3 border-b border-white/[0.08] pb-4">
+          <div className="border-b border-white/[0.08] pb-4">
             <h2 id="h-seen" className="font-serif text-[30px] font-medium leading-[1.2]">
               Seen on our decoys <span className="font-mono text-sm text-fg-3">{seen.length}</span>
             </h2>
-            <StatusPill status="seen" />
           </div>
           <ul className="divide-y divide-white/[0.06]">{seen.map((b) => <Row key={b.id} b={b} />)}</ul>
         </section>
 
         <section aria-labelledby="h-watching" className="mt-14">
-          <div className="flex items-center gap-3 border-b border-white/[0.08] pb-4">
+          <div className="border-b border-white/[0.08] pb-4">
             <h2 id="h-watching" className="font-serif text-[30px] font-medium leading-[1.2]">
               Watching for <span className="font-mono text-sm text-fg-3">{watching.length}</span>
             </h2>
-            <StatusPill status="watching" />
           </div>
           <p className="mt-4 max-w-2xl leading-[1.65] text-fg-3">
             Attacks the decoys are built to catch that haven’t shown up yet. When one does, its page gets real numbers and
