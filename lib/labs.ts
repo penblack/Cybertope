@@ -17,6 +17,8 @@ export type Article = {
   author: string;
   tags: string[];
   period?: string; // the stretch of decoy data the article covers, in words
+  series?: string; // e.g. 'Weekly field notes'
+  techniques: string[]; // field guide behavior ids, see lib/labs-field-guide.ts
   draft: boolean;
   readingMinutes: number;
   html: string;
@@ -61,6 +63,8 @@ function load(file: string): Article {
     author: data.author || 'CyberTope Research Labs',
     tags: list(data.tags),
     period: data.period || undefined,
+    series: data.series || undefined,
+    techniques: list(data.techniques),
     draft: data.draft === 'true',
     readingMinutes: Math.max(1, Math.round(words / 230)),
     html,

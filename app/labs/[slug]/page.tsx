@@ -6,6 +6,7 @@ import { LABS_NAME, labsHref, labsUrl } from '@/lib/labs-config';
 import { LabsMasthead } from '@/components/labs/LabsMasthead';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { allArticles, findArticle, formatDate } from '@/lib/labs';
+import { findBehavior, RISK_LABEL } from '@/lib/labs-field-guide';
 
 export const dynamicParams = false;
 
@@ -47,6 +48,11 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   const newer = all[i - 1];
   const older = all[i + 1];
   const toc = a.headings.filter((h) => h.level === 2);
+  const behaviors = a.techniques.map((id) => {
+    const b = findBehavior(id);
+    if (!b) throw new Error(`content/labs/${a.slug}.md: unknown technique "${id}", see lib/labs-field-guide.ts`);
+    return b;
+  });
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -94,6 +100,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             )}
             <span aria-hidden="true">·</span>
             <span>{a.readingMinutes} min read</span>
+            {a.series && <span className="rounded-full border border-white/[0.1] px-2.5 py-0.5 text-fg-2">{a.series}</span>}
             {a.period && <span className="rounded-full border border-lamp/30 px-2.5 py-0.5 text-lamp-ink">Data: {a.period}</span>}
           </div>
         </header>
@@ -122,6 +129,25 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
               <span key={t} className="rounded-full border border-white/[0.08] px-2.5 py-0.5 text-fg-3">{t}</span>
             ))}
           </div>
+        )}
+
+        {behaviors.length > 0 && (
+          <section aria-labelledby="h-behaviors" className="mt-12 max-w-3xl rounded-2xl border border-white/[0.08] px-6 py-6 sm:px-8">
+            <h2 id="h-behaviors" className="font-mono text-[11px] uppercase tracking-[0.08em] text-fg-3">Behaviors in this article</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {behaviors.map((b) => (
+                <li key={b.id}>
+                  <Link href={labsHref(`field-guide/${b.id}`)} className="group block">
+                    <span className="font-serif text-[19px] leading-[1.3] group-hover:text-lamp-hover">{b.name}</span>
+                    <span className="block font-mono text-[12px] text-fg-3">{RISK_LABEL[b.risk]} · {b.maps.map((m) => m.id).join(', ')}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href={labsHref('field-guide')} className="mt-5 inline-block font-mono text-[12px] text-lamp underline-offset-2 hover:underline">
+              Open the field guide
+            </Link>
+          </section>
         )}
 
         {(newer || older) && (

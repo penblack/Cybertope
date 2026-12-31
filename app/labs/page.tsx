@@ -4,6 +4,7 @@ import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { allArticles, formatDate } from '@/lib/labs';
 import { LABS_NAME, labsHref } from '@/lib/labs-config';
 import { LabsMasthead } from '@/components/labs/LabsMasthead';
+import { BEHAVIORS } from '@/lib/labs-field-guide';
 
 const LABS_TITLE = 'CyberTope Research Labs: threat research from our decoy network';
 const LABS_DESCRIPTION =
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 
 export default function ResearchPage() {
   const articles = allArticles();
+  const seenCount = BEHAVIORS.filter((b) => b.status === 'seen').length;
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
       <SiteHeader current="labs" />
@@ -40,6 +42,27 @@ export default function ResearchPage() {
           We never publish raw captures, addresses or keys. Attacks are described in our own words, and every number
           comes from our own decoys.
         </p>
+
+        <section aria-label="Explore Research Labs" className="mt-12 grid gap-4 sm:grid-cols-3">
+          <Link href={labsHref('field-guide')} className="group rounded-2xl border border-white/[0.08] bg-ink-850 px-6 py-6 transition-colors duration-150 hover:border-lamp/30">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-lamp-ink">Field guide</p>
+            <p className="mt-3 font-serif text-[22px] leading-[1.25] group-hover:text-lamp-hover">Every behavior we catch, with how to spot and stop it</p>
+            <p className="mt-3 font-mono text-[12px] text-fg-3">{seenCount} seen · {BEHAVIORS.length - seenCount} watched for · mapped to MITRE ATLAS</p>
+          </Link>
+          <Link href={labsHref('methodology')} className="group rounded-2xl border border-white/[0.08] bg-ink-850 px-6 py-6 transition-colors duration-150 hover:border-lamp/30">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-lamp-ink">Methodology</p>
+            <p className="mt-3 font-serif text-[22px] leading-[1.25] group-hover:text-lamp-hover">How the decoys work and how far to trust our numbers</p>
+            <p className="mt-3 font-mono text-[12px] text-fg-3">What we record, what we never publish</p>
+          </Link>
+          <div className="rounded-2xl border border-white/[0.08] bg-ink-850 px-6 py-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-lamp-ink">Feeds</p>
+            <p className="mt-3 font-serif text-[22px] leading-[1.25]">Pull our research into your own tools</p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12px]">
+              <a href={`${labsHref()}/feed.xml`} className="text-lamp underline-offset-2 hover:underline">Articles (RSS)</a>
+              <a href={`${labsHref()}/field-guide.json`} className="text-lamp underline-offset-2 hover:underline">Field guide (JSON)</a>
+            </p>
+          </div>
+        </section>
 
         <section aria-labelledby="h-articles" className="mt-14">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/[0.08] pb-4">

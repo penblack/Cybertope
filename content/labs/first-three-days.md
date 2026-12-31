@@ -5,6 +5,7 @@ date: 2026-12-31
 author: CyberTope Research Labs
 tags: MCP, decoys, scanning
 period: Dec 28 to Dec 30, 2026
+techniques: mcp-server-sweep, secrets-file-hunt, wordpress-probe, router-login-probe, database-admin-probe
 ---
 
 AI agents reach their tools more and more through MCP, the Model Context Protocol. An MCP server that answers on the open internet is a door to every tool behind it. We put decoys online that look like small AI services, to see how quickly someone comes knocking and what they try once they find one.

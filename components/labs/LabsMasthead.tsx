@@ -17,6 +17,8 @@ export function LabsMasthead() {
         </Link>
         <nav aria-label="Research Labs" className="flex items-center gap-5 font-mono text-[12px] text-fg-3">
           <Link href={labsHref()} className="transition-colors duration-150 hover:text-fg">All research</Link>
+          <Link href={labsHref('field-guide')} className="transition-colors duration-150 hover:text-fg">Field guide</Link>
+          <Link href={labsHref('methodology')} className="hidden transition-colors duration-150 hover:text-fg sm:inline">Method</Link>
           <a href={`${labsHref()}/feed.xml`} className="transition-colors duration-150 hover:text-fg">RSS</a>
         </nav>
       </div>
