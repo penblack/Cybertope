@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { SITE_URL, SITE_NAME, NOINDEX } from '@/lib/seo';
+import { LABS_NAME, labsHref, labsUrl } from '@/lib/labs-config';
+import { LabsMasthead } from '@/components/labs/LabsMasthead';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { allArticles, findArticle, formatDate } from '@/lib/research';
+import { allArticles, findArticle, formatDate } from '@/lib/labs';
 
 export const dynamicParams = false;
 
@@ -14,10 +16,10 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const a = findArticle(params.slug);
   if (!a) return {};
-  const path = `/research/${a.slug}`;
+  const path = labsHref(a.slug);
   // The link-preview image comes from opengraph-image.tsx next to this page.
   return {
-    title: `${a.title} · CyberTope Research Lab`,
+    title: `${a.title} · ${LABS_NAME}`,
     description: a.description,
     alternates: { canonical: path },
     robots: a.draft ? NOINDEX : undefined,
@@ -54,18 +56,19 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
     dateModified: a.updated ?? a.date,
     author: { '@type': 'Organization', name: a.author },
     publisher: { '@id': `${SITE_URL}/#org` },
-    mainEntityOfPage: `${SITE_URL}/research/${a.slug}`,
-    image: `${SITE_URL}/research/${a.slug}/opengraph-image`,
+    mainEntityOfPage: labsUrl(a.slug),
+    image: `${labsUrl(a.slug)}/opengraph-image`,
     keywords: a.tags.join(', '),
   };
 
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <SiteHeader current="research" />
+      <SiteHeader current="labs" />
+      <LabsMasthead />
       <main id="main" className="mx-auto max-w-6xl px-6 pb-24 pt-10">
         <nav aria-label="Breadcrumb" className="font-mono text-xs text-fg-3">
-          <Link href="/research" className="hover:text-fg">Research Lab</Link>
+          <Link href={labsHref()} className="hover:text-fg">Research Labs</Link>
           <span aria-hidden="true"> / </span>
           <span>{a.tags[0] ?? 'Field notes'}</span>
         </nav>
@@ -96,7 +99,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         </header>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
-          <article className="research-prose max-w-3xl" dangerouslySetInnerHTML={{ __html: a.html }} />
+          <article className="labs-prose max-w-3xl" dangerouslySetInnerHTML={{ __html: a.html }} />
           {toc.length > 1 && (
             <aside className="hidden lg:block">
               <nav aria-label="On this page" className="sticky top-8 border-l border-white/[0.08] pl-4 text-sm">
@@ -124,13 +127,13 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         {(newer || older) && (
           <nav aria-label="More articles" className="mt-12 grid max-w-3xl gap-4 border-t border-white/[0.08] pt-8 sm:grid-cols-2">
             {older ? (
-              <Link href={`/research/${older.slug}`} className="group">
+              <Link href={labsHref(older.slug)} className="group">
                 <span className="font-mono text-[12px] text-fg-3">Older</span>
                 <span className="mt-1 block font-serif text-[20px] leading-[1.3] group-hover:text-lamp-hover">{older.title}</span>
               </Link>
             ) : <span />}
             {newer && (
-              <Link href={`/research/${newer.slug}`} className="group sm:text-right">
+              <Link href={labsHref(newer.slug)} className="group sm:text-right">
                 <span className="font-mono text-[12px] text-fg-3">Newer</span>
                 <span className="mt-1 block font-serif text-[20px] leading-[1.3] group-hover:text-lamp-hover">{newer.title}</span>
               </Link>
@@ -147,8 +150,8 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             <Link href="/attacks" className="inline-flex h-11 items-center rounded-lg bg-lamp px-5 font-medium text-ink-950 transition-colors duration-150 hover:bg-lamp-hover">
               Browse the attack library
             </Link>
-            <Link href="/research" className="inline-flex h-11 items-center rounded-lg border border-white/[0.1] px-5 font-medium transition-colors duration-150 hover:bg-ink-800">
-              More from the Research Lab
+            <Link href={labsHref()} className="inline-flex h-11 items-center rounded-lg border border-white/[0.1] px-5 font-medium transition-colors duration-150 hover:bg-ink-800">
+              More from Research Labs
             </Link>
           </div>
         </div>

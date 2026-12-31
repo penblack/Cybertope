@@ -114,8 +114,8 @@ function Nav() {
         <Link href="/attacks" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
           Attacks
         </Link>
-        <Link href="/research" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
-          Research
+        <Link href="/labs" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
+          Labs
         </Link>
         <Link href="/about" className="hidden text-fg-2 transition-colors duration-150 hover:text-fg sm:inline">
           About
@@ -312,7 +312,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap gap-6 text-fg-3">
             <Link href="/docs" className="transition-colors duration-150 hover:text-fg">Docs</Link>
             <Link href="/attacks" className="transition-colors duration-150 hover:text-fg">Attack library</Link>
-            <Link href="/research" className="transition-colors duration-150 hover:text-fg">Research Lab</Link>
+            <Link href="/labs" className="transition-colors duration-150 hover:text-fg">Research Labs</Link>
             <Link href="/about" className="transition-colors duration-150 hover:text-fg">About</Link>
             <a
               href="https://github.com/penblack/Cybertope"

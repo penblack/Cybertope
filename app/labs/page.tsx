@@ -2,18 +2,20 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
-import { allArticles, formatDate } from '@/lib/research';
+import { allArticles, formatDate } from '@/lib/labs';
+import { LABS_NAME, labsHref } from '@/lib/labs-config';
+import { LabsMasthead } from '@/components/labs/LabsMasthead';
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: 'CyberTope Research Lab: what our decoys catch',
+    title: 'CyberTope Research Labs: threat research from our decoy network',
     description:
       'Findings from CyberTope’s decoy network: how scanners, attackers and AI attack agents probe fake AI services, written up from our own data.',
-    path: '/research',
+    path: labsHref(),
   }),
   alternates: {
-    canonical: '/research',
-    types: { 'application/rss+xml': [{ url: '/research/feed.xml', title: 'CyberTope Research Lab' }] },
+    canonical: labsHref(),
+    types: { 'application/rss+xml': [{ url: `${labsHref()}/feed.xml`, title: LABS_NAME }] },
   },
 };
 
@@ -21,15 +23,16 @@ export default function ResearchPage() {
   const articles = allArticles();
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
-      <SiteHeader current="research" />
+      <SiteHeader current="labs" />
+      <LabsMasthead />
       <main id="main" className="mx-auto max-w-6xl px-6 pb-24 pt-10">
-        <p className="font-mono text-xs text-fg-3">Research Lab</p>
+        <p className="font-mono text-xs text-fg-3">{LABS_NAME}</p>
         <h1 className="mt-4 max-w-3xl font-serif text-[44px] font-medium leading-[1.05] tracking-[-0.015em] sm:text-[52px]">
-          Field notes from the decoys
+          Threat research from the field
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-[1.65] text-fg-2">
           We run fake AI services out in the open and record what finds them: scanners, attackers and automated attack
-          agents. These are our write-ups of what turns up, in plain words and with our own numbers.
+          agents. Research Labs is where we write up what turns up, in plain words and with our own numbers.
         </p>
         <p className="mt-4 max-w-2xl text-[15px] leading-[1.65] text-fg-3">
           We never publish raw captures, addresses or keys. Attacks are described in our own words, and every number
@@ -41,7 +44,7 @@ export default function ResearchPage() {
             <h2 id="h-articles" className="font-serif text-[30px] font-medium leading-[1.2]">
               Articles <span className="font-mono text-sm text-fg-3">{articles.length}</span>
             </h2>
-            <a href="/research/feed.xml" className="font-mono text-[13px] text-fg-3 transition-colors duration-150 hover:text-fg">
+            <a href={`${labsHref()}/feed.xml`} className="font-mono text-[13px] text-fg-3 transition-colors duration-150 hover:text-fg">
               RSS feed
             </a>
           </div>
@@ -62,7 +65,7 @@ export default function ResearchPage() {
               {articles.map((a, i) => (
                 <li key={a.slug}>
                   <Link
-                    href={`/research/${a.slug}`}
+                    href={labsHref(a.slug)}
                     className="group grid gap-2 py-7 transition-colors duration-150 hover:bg-white/[0.02] sm:grid-cols-[10rem_1fr] sm:gap-8 sm:px-2"
                   >
                     <div className="font-mono text-[12px] leading-6 text-fg-3">

@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { renderMarkdown, type Heading } from '@/lib/markdown';
 
-// Research Lab articles live as Markdown files in content/research/<slug>.md.
-// See content/research/README.md for the format. Files are read at build time,
+// CyberTope Research Labs articles live as Markdown files in content/labs/<slug>.md.
+// See content/labs/README.md for the format. Files are read at build time,
 // so every article page is static.
 
-const DIR = path.join(process.cwd(), 'content', 'research');
+const DIR = path.join(process.cwd(), 'content', 'labs');
 
 export type Article = {
   slug: string;
@@ -48,7 +48,7 @@ function load(file: string): Article {
   const slug = file.replace(/\.md$/, '');
   const { data, body } = parseFrontmatter(fs.readFileSync(path.join(DIR, file), 'utf8'));
   if (!data.title || !data.date || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
-    throw new Error(`content/research/${file}: needs a title and a date like 2027-01-05`);
+    throw new Error(`content/labs/${file}: needs a title and a date like 2027-01-05`);
   }
   const { html, headings } = renderMarkdown(body);
   const words = body.split(/\s+/).filter(Boolean).length;
@@ -58,7 +58,7 @@ function load(file: string): Article {
     description: data.description ?? '',
     date: data.date,
     updated: data.updated || undefined,
-    author: data.author || 'CyberTope Research Lab',
+    author: data.author || 'CyberTope Research Labs',
     tags: list(data.tags),
     period: data.period || undefined,
     draft: data.draft === 'true',

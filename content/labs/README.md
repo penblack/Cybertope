@@ -1,7 +1,7 @@
-# Research Lab articles
+# CyberTope Research Labs articles
 
 Each article is one Markdown file in this folder. The file name is the address:
-`decoy-first-week.md` is published at `https://www.cybertope.com/research/decoy-first-week`.
+`decoy-first-week.md` is published at `https://www.cybertope.com/labs/decoy-first-week`.
 Use lowercase letters, numbers and dashes only. Files starting with `_` are ignored.
 
 Start the file with this block, then write the article in Markdown below it:
@@ -11,7 +11,7 @@ Start the file with this block, then write the article in Markdown below it:
 title: What our decoys caught in their first three days
 description: One or two sentences for search results and link previews (about 150 characters).
 date: 2027-01-05
-author: CyberTope Research Lab
+author: CyberTope Research Labs
 tags: decoys, MCP, threat intel
 period: Dec 28 to Dec 30, 2026
 draft: true
@@ -36,5 +36,13 @@ Before publishing, check the article against the rules in
 words, no IPs, domains, keys or anything that identifies a person or company, and only
 claims our own numbers back. A person approves every article before it goes live.
 
-New articles join the sitemap, the Research Lab index and the feed at `/research/feed.xml`
+New articles join the sitemap, the Labs index and the feed at `/labs/feed.xml`
 automatically, each with its own link-preview image.
+
+## Moving Labs to its own subdomain later
+
+All links and canonical URLs come from `lib/labs-config.ts`. To move to
+labs.cybertope.com: change `LABS_ORIGIN` and `LABS_PATH` there, add the domain to the
+Vercel project (and its DNS record at Porkbun), rewrite that host to the `/labs` routes in
+`middleware.ts`, and add a permanent redirect from `/labs/:path*` on www to the new host
+in `next.config.mjs`.
