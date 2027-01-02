@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { pageMetadata, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/seo';
+import { pageMetadata, SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, ORG_JSONLD, jsonLdString } from '@/lib/seo';
 import { PentagonMark } from '@/components/brand/PentagonMark';
 import { AttackLab } from '@/components/landing/AttackLab';
 import { TrapStory } from '@/components/landing/TrapStory';
@@ -21,13 +21,7 @@ export const metadata: Metadata = pageMetadata({ title: SITE_TITLE, description:
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#org`,
-      name: SITE_NAME,
-      url: SITE_URL,
-      logo: `${SITE_URL}/cybertope-logo.png`,
-    },
+    ORG_JSONLD,
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#site`,
@@ -37,11 +31,13 @@ const jsonLd = {
     },
     {
       '@type': 'SoftwareApplication',
+      '@id': `${SITE_URL}/#app`,
       name: SITE_NAME,
       url: SITE_URL,
       applicationCategory: 'SecurityApplication',
       operatingSystem: 'macOS, Linux, Windows',
       description: SITE_DESCRIPTION,
+      downloadUrl: 'https://www.npmjs.com/package/cybertope',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       publisher: { '@id': `${SITE_URL}/#org` },
     },
@@ -72,6 +68,20 @@ const rules = [
   ['Harmless payloads', 'A leak is proven with a planted canary, never with harmful content.'],
   ['Any model, any framework', 'Your own agent code, any OpenAI-compatible API, Claude, or a deployed bot\u2019s web endpoint.'],
 ];
+
+// The Questions section, as FAQPage structured data. Built from the same list the page
+// shows, so the two can't drift apart.
+function faqJsonLd() {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${SITE_URL}/#faq`,
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+}
 
 const faq = [
   {
@@ -139,7 +149,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-ink-900 text-fg">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString({ ...jsonLd, '@graph': [...jsonLd['@graph'], faqJsonLd()] }) }}
       />
       <a
         href="#main"

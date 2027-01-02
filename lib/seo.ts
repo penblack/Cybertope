@@ -9,6 +9,29 @@ export const SITE_TITLE = 'CyberTope: AI agent and prompt injection security tes
 export const SITE_DESCRIPTION =
   'CyberTope tests AI agents and MCP tools for prompt injection and tool abuse, using attacks caught by its own decoys. Free beta for small teams.';
 
+// Other places that are officially CyberTope. Search and AI engines use these to tie the
+// brand name to one entity.
+export const SAME_AS = [
+  'https://github.com/penblack/Cybertope',
+  'https://www.npmjs.com/package/cybertope',
+];
+
+// The Organization node, in full. Pages that only point to it by @id leave the reference
+// dangling, so every page with structured data carries this node in its @graph.
+export const ORG_JSONLD = {
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#org`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/cybertope-logo.png`,
+  description:
+    'CyberTope tests AI agents and MCP tools for prompt injection and tool abuse, with attacks drawn from a network of decoys that catch real attack traffic.',
+  sameAs: SAME_AS,
+};
+
+// Safe to put inside a <script type="application/ld+json"> tag.
+export const jsonLdString = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+
 export const OG_IMAGE = {
   url: '/og.png',
   width: 1200,

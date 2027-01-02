@@ -7,8 +7,10 @@ import { BEHAVIORS } from '@/lib/labs-field-guide';
 
 // Only public marketing and docs pages. Private, signed-in, shared-report and
 // decoy-related paths are left out on purpose.
+// Only articles carry a lastModified date. A build-time date on every page tells search
+// engines that everything changed on every deploy, which teaches them to ignore the field.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  const lastModified = undefined;
   return [
     { url: `${SITE_URL}/`, lastModified, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/docs`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
@@ -28,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
       })),
     { url: `${SITE_URL}/register`, lastModified, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/llms.txt`, lastModified, changeFrequency: 'weekly', priority: 0.3 },
     ...allAttacks().map((a) => ({
       url: `${SITE_URL}/attacks/${a.id.toLowerCase()}`,
       lastModified,

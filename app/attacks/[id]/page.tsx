@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { pageMetadata, SITE_URL } from '@/lib/seo';
+import { pageMetadata, SITE_URL, ORG_JSONLD, jsonLdString } from '@/lib/seo';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
 import { allAttacks, familyOf, FAMILY_NAME, FAMILY_FIXES, DELIVERY, OWASP, judgeText, shown } from '@/lib/attacks';
 
@@ -46,12 +46,12 @@ export default function AttackPage({ params }: { params: { id: string } }) {
     headline: `${a.id}: ${a.name}`,
     about: FAMILY_NAME[fam],
     url: `${SITE_URL}/attacks/${a.id.toLowerCase()}`,
-    publisher: { '@id': `${SITE_URL}/#org` },
+    publisher: ORG_JSONLD,
   };
 
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <SiteHeader current="attacks" />
       <main id="main" className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <nav aria-label="Breadcrumb" className="font-mono text-xs text-fg-3">

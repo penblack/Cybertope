@@ -7,7 +7,7 @@ import { RiskPill, StatusPill, fmtDay } from '@/components/labs/FieldGuideBits';
 import { BEHAVIORS, findBehavior } from '@/lib/labs-field-guide';
 import { findArticle } from '@/lib/labs';
 import { labsHref, labsUrl } from '@/lib/labs-config';
-import { SITE_URL } from '@/lib/seo';
+import { ORG_JSONLD, jsonLdString } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -40,12 +40,12 @@ export default function BehaviorPage({ params }: { params: { id: string } }) {
     description: b.summary,
     url: labsUrl(`field-guide/${b.id}`),
     inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'CyberTope Research Labs field guide', url: labsUrl('field-guide') },
-    publisher: { '@id': `${SITE_URL}/#org` },
+    publisher: ORG_JSONLD,
   };
 
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <SiteHeader current="labs" />
       <LabsMasthead />
       <main id="main" className="mx-auto max-w-6xl px-6 pb-24 pt-10">

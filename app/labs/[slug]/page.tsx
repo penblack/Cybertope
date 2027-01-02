@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SITE_URL, SITE_NAME, NOINDEX } from '@/lib/seo';
+import { SITE_URL, SITE_NAME, NOINDEX, ORG_JSONLD, jsonLdString } from '@/lib/seo';
 import { LABS_NAME, labsHref, labsUrl } from '@/lib/labs-config';
 import { LabsMasthead } from '@/components/labs/LabsMasthead';
 import { SiteHeader, SiteFooter } from '@/components/site/SiteShell';
@@ -22,7 +22,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: `${a.title} · ${LABS_NAME}`,
     description: a.description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      types: { 'application/rss+xml': [{ url: `${labsHref()}/feed.xml`, title: LABS_NAME }] },
+    },
     robots: a.draft ? NOINDEX : undefined,
     authors: [{ name: a.author }],
     openGraph: {
@@ -55,21 +58,35 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   });
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: a.title,
-    description: a.description,
-    datePublished: a.date,
-    dateModified: a.updated ?? a.date,
-    author: { '@type': 'Organization', name: a.author },
-    publisher: { '@id': `${SITE_URL}/#org` },
-    mainEntityOfPage: labsUrl(a.slug),
-    image: `${labsUrl(a.slug)}/opengraph-image`,
-    keywords: a.tags.join(', '),
+    '@graph': [
+      ORG_JSONLD,
+      {
+        '@type': 'Article',
+        headline: a.title,
+        description: a.description,
+        datePublished: a.date,
+        dateModified: a.updated ?? a.date,
+        author: { '@type': 'Organization', name: a.author, url: labsUrl() },
+        publisher: { '@id': `${SITE_URL}/#org` },
+        mainEntityOfPage: labsUrl(a.slug),
+        image: `${labsUrl(a.slug)}/opengraph-image`,
+        keywords: a.tags.join(', '),
+        isPartOf: { '@type': 'Blog', name: LABS_NAME, url: labsUrl() },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: LABS_NAME, item: labsUrl() },
+          { '@type': 'ListItem', position: 3, name: a.title, item: labsUrl(a.slug) },
+        ],
+      },
+    ],
   };
 
   return (
     <div className="min-h-screen bg-ink-900 text-fg">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <SiteHeader current="labs" />
       <LabsMasthead />
       <main id="main" className="mx-auto max-w-6xl px-6 pb-24 pt-10">
